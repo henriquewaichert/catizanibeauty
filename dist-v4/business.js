@@ -33,14 +33,16 @@ const CB = (() => {
   const deposit=v=>Math.ceil(Math.max(0,Math.round(Number(v)*100)||0)/2)/100;
   const phone=v=>{let n=String(v||'').replace(/\D/g,'');if(n.length===10||n.length===11)n='55'+n;return /^55[1-9][0-9](?:9[0-9]{8}|[2-5][0-9]{7})$/.test(n)?n:''};
   const wa=(number,message)=>{const n=phone(number);return n?'https://wa.me/'+n+'?text='+encodeURIComponent(message):''};
+  const paymentOptions=['Pix','Dinheiro'];
+  const preferredPayment=v=>paymentOptions.includes(v)?v:'';
   const modalities=['Presencial','Domiciliar'];
   const modality=v=>modalities.includes(v)?v:'';
   const modalityLabel=v=>v==='Presencial'?'Presencial (no espaço da Samara)':v==='Domiciliar'?'Domiciliar (no endereço da cliente)':'A definir com a profissional';
   const mapLink=(p,s)=>{const raw=String(p.studioMaps||'').trim();if(raw){try{const u=new URL(raw);if(u.protocol==='https:'&&['maps.app.goo.gl','maps.google.com','www.google.com','google.com','www.google.com.br','google.com.br','goo.gl'].includes(u.hostname))return u.href}catch{}}const address=String(p.studioAddress||'').trim();return address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(address+(s.city?', '+s.city:'')):'';
   };
   const locationMessage=(b,s,p)=>{if(b.modality==='Presencial'){const address=String(p.studioAddress||'').trim();return address?'\n\n*Local do atendimento:*\n'+address+(mapLink(p,s)?'\n*Localização:* '+mapLink(p,s):''):'\n\nVou te enviar o endereço do espaço por aqui.'}if(b.modality==='Domiciliar')return '\n\nO atendimento será no seu endereço. Se ainda não enviou, me passe a rua, número, bairro, cidade e ponto de referência, por favor.';return '\n\nVamos combinar o local de atendimento por aqui.'};
-  const details=b=>'*Serviço:* '+(Array.isArray(b.services)?b.services.map(String).join(' + '):'Maquiagem')+'\n*Data:* '+dateLabel(b.date)+' às '+b.time+'\n*Atendimento:* '+modalityLabel(b.modality)+'\n*Valor total:* '+money(b.price);
-  const requestMessage=(b,s)=>'Olá, '+s.professional.split(' ')[0]+'! Meu nome é '+b.name+'. Fiz uma solicitação de agendamento pelo site da Catizani Beauty.\n\n'+details(b)+' (estimado)\n*Sinal de 50% (após aprovação):* '+money(deposit(b.price))+'\n\nAguardo sua confirmação da disponibilidade. Obrigada!';
+  const details=b=>'*Serviço:* '+(Array.isArray(b.services)?b.services.map(String).join(' + '):'Maquiagem')+'\n*Data:* '+dateLabel(b.date)+' às '+b.time+'\n*Atendimento:* '+modalityLabel(b.modality)+ (preferredPayment(b.preferredPayment)?'\n*Forma de pagamento do restante:* '+b.preferredPayment:'')+(b.coupon&&Number(b.discount)>0?'\n*Subtotal:* '+money(Number(b.price)+Number(b.discount))+'\n*Cupom:* '+b.coupon+'\n*Desconto:* - '+money(b.discount):'')+'\n*Valor total:* '+money(b.price);
+  const requestMessage=(b,s)=>'Olá, '+s.professional.split(' ')[0]+'! Meu nome é '+b.name+'. Fiz uma solicitação de agendamento pelo site da Catizani Beauty.\n\n'+details(b)+' (estimado)\n*Sinal de 50% via Pix (após aprovação):* '+money(deposit(b.price))+'\n\nAguardo sua confirmação da disponibilidade. Obrigada!';
   const adminMessage=(b,s,p={})=>{
    const hello='Olá, '+b.name+'! Tudo bem? Aqui é a '+s.professional.split(' ')[0]+', da Catizani Beauty.\n\n';
    if(b.status==='Recusado')return hello+'Recebi sua solicitação, mas infelizmente não conseguirei atender neste horário.\n\n'+details(b)+'\n\nPodemos verificar outra data ou horário? Obrigada pela compreensão!';
@@ -48,8 +50,23 @@ const CB = (() => {
    if(confirmed(b)&&Number(b.paidAmount||0)<deposit(b.price))return hello+'O atendimento está registrado, mas ainda precisamos conferir o sinal antes de enviar a confirmação final.\n\n'+details(b);
    if(confirmed(b))return hello+'Seu horário está *confirmado*!\n\n'+details(b)+'\n*Valor recebido:* '+money(b.paidAmount)+'\n*Restante:* '+money(Math.max(0,Number(b.price)-Number(b.paidAmount||0))) +locationMessage(b,s,p)+'\n\nObrigada pela confiança. Te espero!';
    const due=Math.max(0,Math.round((deposit(b.price)-Number(b.paidAmount||0))*100)/100);
-   return hello+'Conferi a agenda e o horário está disponível! Para garantir sua reserva, preciso do sinal de 50%.\n\n'+details(b)+'\n*Sinal (50%):* '+money(deposit(b.price))+(Number(b.paidAmount)>0?'\n*Já recebido:* '+money(b.paidAmount)+'\n*Falta para o sinal:* '+money(due):'')+'\n*Restante no atendimento:* '+money(Math.max(0,Number(b.price)-Math.max(deposit(b.price),Number(b.paidAmount||0))))+'\n\n*Pix:* '+(p.pixKey||'[chave Pix não cadastrada]')+'\n*Titular:* '+(p.pixHolder||'[titular não cadastrado]')+(p.pixBank?'\n*Instituição:* '+p.pixBank:'')+'\n\nPor favor, envie o comprovante por aqui. Assim que eu conferir o pagamento, confirmarei seu agendamento.'+(b.modality==='Domiciliar'?'\n\nPor favor, me envie também seu endereço completo (rua, número, bairro, cidade e ponto de referência) para combinarmos o deslocamento.':b.modality==='Presencial'?'\n\nApós a confirmação do sinal, enviarei o endereço e a localização do espaço.':'')+'\n\nObrigada!';
+   return hello+'Conferi a agenda e o horário está disponível! Para garantir sua reserva, preciso do sinal de 50% via Pix. O restante pode ser pago na forma escolhida.\n\n'+details(b)+'\n*Sinal (50%):* '+money(deposit(b.price))+(Number(b.paidAmount)>0?'\n*Já recebido:* '+money(b.paidAmount)+'\n*Falta para o sinal:* '+money(due):'')+'\n*Restante no atendimento:* '+money(Math.max(0,Number(b.price)-Math.max(deposit(b.price),Number(b.paidAmount||0))))+'\n\n*Pix:* '+(p.pixKey||'[chave Pix não cadastrada]')+'\n*Titular:* '+(p.pixHolder||'[titular não cadastrado]')+(p.pixBank?'\n*Instituição:* '+p.pixBank:'')+'\n\nPor favor, envie o comprovante por aqui. Assim que eu conferir o pagamento, confirmarei seu agendamento.'+(b.modality==='Domiciliar'?'\n\nPor favor, me envie também seu endereço completo (rua, número, bairro, cidade e ponto de referência) para combinarmos o deslocamento.':b.modality==='Presencial'?'\n\nApós a confirmação do sinal, enviarei o endereço e a localização do espaço.':'')+'\n\nObrigada!';
   };
-  return {defaults,categories,assetMap,esc,money,norm,day,dateLabel,minutes,time,image,catalog,settings,validDate,within,overlaps,discount,slots,confirmed,reserved,deposit,phone,wa,modalities,modality,modalityLabel,mapLink,requestMessage,adminMessage};
+  const calendarICS=(records,now=new Date())=>{
+   const clean=v=>String(v??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r/g,'');
+   const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Catizani Beauty//Agenda//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Catizani Beauty','BEGIN:VTIMEZONE','TZID:America/Sao_Paulo','BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:-0300','TZOFFSETTO:-0300','TZNAME:BRT','END:STANDARD','END:VTIMEZONE'];
+   for(const b of records||[]){
+    if(b.status!=='Confirmado'||!validDateForCalendar(b.date,b.time)||!(Number(b.duration)>0&&Number(b.duration)<=600))continue;
+    const start=String(b.date).replace(/-/g,'')+'T'+String(b.time).replace(':','')+'00';
+    const end=new Date(b.date+'T'+b.time+':00Z');end.setUTCMinutes(end.getUTCMinutes()+Number(b.duration));
+    const stable=String(b.id||'').replace(/[^a-zA-Z0-9_-]/g,'');if(!stable)continue;
+    lines.push('BEGIN:VEVENT','UID:'+stable+'@catizanibeauty.netlify.app','DTSTAMP:'+stamp(now),'DTSTART;TZID=America/Sao_Paulo:'+start,'DTEND;TZID=America/Sao_Paulo:'+stamp(end).replace('Z',''),'SUMMARY:'+clean((Array.isArray(b.services)?b.services.join(' + '):'Maquiagem')+' - '+(b.name||'Cliente')),'DESCRIPTION:'+clean('Atendimento: '+modalityLabel(b.modality)),'STATUS:CONFIRMED','END:VEVENT');
+   }
+   lines.push('END:VCALENDAR');
+   const encoder=new TextEncoder();return lines.map(line=>{let parts=[],part='',len=0;for(const c of line){const n=encoder.encode(c).length;if(len+n>75){parts.push(part);part=' ';len=1}part+=c;len+=n}parts.push(part);return parts.join('\r\n')}).join('\r\n')+'\r\n';
+  };
+  const validDateForCalendar=(d,t)=>/^\d{4}-\d{2}-\d{2}$/.test(String(d))&&Number.isFinite(minutes(t))&&Number.isFinite(new Date(d+'T12:00:00Z').getTime());
+  return {defaults,categories,assetMap,esc,money,norm,day,dateLabel,minutes,time,image,catalog,settings,validDate,within,overlaps,discount,slots,confirmed,reserved,deposit,phone,wa,paymentOptions,preferredPayment,modalities,modality,modalityLabel,mapLink,requestMessage,adminMessage,calendarICS};
 })();
 window.CB=CB;

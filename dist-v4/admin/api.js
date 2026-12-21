@@ -3,15 +3,21 @@ const SDK='https://www.gstatic.com/firebasejs/11.10.0/';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const reserved=b=>CB.reserved(b);
 const checkDeposit=b=>{if(CB.confirmed(b)&&Number(b.paidAmount||0)<CB.deposit(b.price))throw Error("Registre pelo menos 50% do valor recebido antes de confirmar.");};
+const validToken=t=>typeof t==='string'&&/^[a-f0-9]{64}$/.test(t);
+const tokenKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+const eventKey=async(uid,id)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(uid+'/'+id))),x=>x.toString(16).padStart(2,'0')).join('');
+// Nenhuma informação financeira, telefone, e-mail ou endereço entra na assinatura.
+const calendarEvent=(b,id)=>{if(!CB.confirmed(b))return null;const date=String(b.date||''),time=String(b.time||''),duration=Math.round(Number(b.duration));if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(CB.minutes(time))||!Number.isInteger(duration)||duration<1||duration>600)return null;return{id,date,time,duration,firstName:String(b.name||'Cliente').trim().split(/\s+/)[0].slice(0,60),service:(Array.isArray(b.services)?b.services.join(' + '):'Maquiagem').slice(0,160),modality:CB.modality(b.modality)||'A definir',updatedAt:Math.trunc(Number.isFinite(Number(b.updatedAt||b.createdAt))?Number(b.updatedAt||b.createdAt):Date.now())};};
 const demoKey='cb-admin-v6-demo';
 function seed(){
  const now=CB.day(),next=new Date();next.setDate(next.getDate()+1);const tomorrow=CB.day(next);
  const example=(id,uid,name,date,time,status,service,paid=0,source='Site')=>({id,uid,name,date,time,status,services:[service.name],serviceIds:[service.id],duration:service.duration,price:service.price,paidAmount:paid,paymentDate:paid?date:'',paymentMethod:paid?'Pix':'',phone:'31999990000',email:'cliente@exemplo.invalid',notes:'',source,modality:'A definir',createdAt:Date.now()});
  const records=[example('demo1','demo-a','Mariana Alves',now,'10:00','Confirmado',CB.catalog()[0],55),example('demo2','demo-b','Beatriz Lima',now,'14:00','Pendente',CB.catalog()[2]),example('demo3','demo-c','Isabela Rocha',tomorrow,'09:30','Aguardando sinal',CB.catalog()[1],0,'WhatsApp'),example('demo4','demo-d','Camila Souza',now,'16:00','Concluído',CB.catalog()[3],150,'Instagram')];
- return {bookings:records,customers:records.map(b=>({uid:b.uid,name:b.name,phone:''})),services:[],settings:{},payment:{pixKey:'CHAVE-DEMONSTRATIVA',pixHolder:'Samara Catizani de Sá',pixBank:'Mercado Pago (demonstração)'},promotions:[],portfolio:[],entries:[]};
+ return {bookings:records,customers:records.map(b=>({uid:b.uid,name:b.name,phone:''})),services:[],settings:{},payment:{pixKey:'CHAVE-DEMONSTRATIVA',pixHolder:'Samara Catizani de Sá',pixBank:'Mercado Pago (demonstração)'},promotions:[],portfolio:[],feedbacks:[],entries:[]};
 }
 function demoApi(onAuth,onChange,onError){
  let data;try{data=JSON.parse(localStorage.getItem(demoKey))||seed()}catch{data=seed()}
+ if(!Array.isArray(data.feedbacks))data.feedbacks=[];
  if(!data.payment)data.payment=seed().payment;
  data.bookings=data.bookings.map(b=>b.uid&&b.uid!=='demo'&&b.id.startsWith('demo')?{...b,phone:b.phone||'31999990000',email:b.email||'cliente@exemplo.invalid'}:b);
  try{const pending=JSON.parse(localStorage.getItem('cb-demo-pending')||'[]');for(const b of pending)if(!data.bookings.some(x=>x.id===b.id))data.bookings.push(b);localStorage.removeItem('cb-demo-pending')}catch{}
@@ -29,7 +35,7 @@ export async function createApi(config,onAuth,onChange,onError){
  const col=k=>f.collection(db,k),doc=(...p)=>f.doc(db,...p);
  let data={},unsubs=[];
  const authorized=()=>{if(auth.currentUser?.uid!==ADMIN_UID)throw Error('Acesso administrativo não autorizado.');};
- const subscribe=(ref,key,map)=>unsubs.push(f.onSnapshot(ref,s=>{data[key]=map(s);onChange({...data})},err=>onError('Não foi possível carregar '+key+'. Confira se as regras V6.1 foram publicadas.')));
+ const subscribe=(ref,key,map)=>unsubs.push(f.onSnapshot(ref,s=>{data[key]=map(s);onChange({...data})},err=>onError('Não foi possível carregar '+key+'. Confira se as regras V6.4 foram publicadas.')));
  await h.setPersistence(auth,h.browserSessionPersistence);
  h.onAuthStateChanged(auth,u=>{
   unsubs.forEach(x=>x());unsubs=[];data={};
@@ -38,17 +44,33 @@ export async function createApi(config,onAuth,onChange,onError){
   onAuth({uid:u.uid,email:u.email});
   subscribe(f.collectionGroup(db,'requests'),'bookings',s=>s.docs.map(d=>({...d.data(),id:d.id,uid:d.ref.parent.parent.id})));
   subscribe(col('customers'),'customers',s=>s.docs.map(d=>({...d.data(),uid:d.id})));
-  for(const key of ['services','promotions','portfolio','entries'])subscribe(col(key),key,s=>s.docs.map(d=>({...d.data(),id:key==='services'?Number(d.id):d.id})));
+  for(const key of ['services','promotions','portfolio','feedbacks','entries'])subscribe(col(key),key,s=>s.docs.map(d=>({...d.data(),id:key==='services'?Number(d.id):d.id})));
   subscribe(doc('public','settings'),'settings',s=>s.exists()?s.data():{});
   subscribe(doc('private','payment'),'payment',s=>s.exists()?s.data():{});
+  subscribe(doc('private','calendar'),'calendar',s=>s.exists()?s.data():{});
  });
- return {demo:false,login:(email,pw)=>h.signInWithEmailAndPassword(auth,email,pw),logout:()=>h.signOut(auth),reset:email=>h.sendPasswordResetEmail(auth,email),
-  save:async(type,id,record)=>{authorized();if(!['services','promotions','portfolio','entries'].includes(type))throw Error('Coleção inválida.');await f.setDoc(doc(type,String(id)),record)},
-  remove:async(type,id)=>{authorized();if(!['promotions','portfolio','entries'].includes(type))throw Error('Não permitido.');await f.deleteDoc(doc(type,String(id)))},
+ const calendarRef=doc('private','calendar'),eventRef=(token,id)=>doc('calendarSubscriptions',token,'events',id);
+ const clearFeed=async token=>{if(!validToken(token))return;const snap=await f.getDocsFromServer(f.collection(db,'calendarSubscriptions',token,'events'));for(let i=0;i<snap.docs.length;i+=350){const batch=f.writeBatch(db);for(const d of snap.docs.slice(i,i+350))batch.delete(d.ref);await batch.commit();}};
+ // Ativa primeiro a escrita transacional, depois importa registros existentes e libera a leitura.
+ // Se esta operação for interrompida, o mesmo token pode ser retomado sem duplicar eventos.
+ const activateCalendar=async (rotate=false)=>{
+   authorized();let previous='';
+   const token=await f.runTransaction(db,async tx=>{const snap=await tx.get(calendarRef),old=snap.exists()?snap.data():{};if(old.enabled&&validToken(old.token)&&!rotate)return old.token;previous=old.token||'';const next=tokenKey();tx.set(calendarRef,{token:next,enabled:true,ready:false,createdAt:Date.now()});return next});
+   const snap=await f.getDocsFromServer(f.collectionGroup(db,'requests'));
+   const targets=await Promise.all(snap.docs.filter(d=>CB.confirmed(d.data())).map(async d=>({ref:d.ref,id:await eventKey(d.ref.parent.parent.id,d.id)})));
+   for(let i=0;i<targets.length;i+=50){const group=targets.slice(i,i+50);await f.runTransaction(db,async tx=>{const cfg=await tx.get(calendarRef);if(!cfg.exists()||cfg.data().token!==token||!cfg.data().enabled)throw Error('A assinatura foi alterada. Tente novamente.');const latest=await Promise.all(group.map(x=>tx.get(x.ref)));for(let j=0;j<group.length;j++){const e=latest[j].exists()?calendarEvent(latest[j].data(),group[j].id):null;if(e)tx.set(eventRef(token,group[j].id),e);else tx.delete(eventRef(token,group[j].id));}});}
+   await f.runTransaction(db,async tx=>{const cfg=await tx.get(calendarRef);if(!cfg.exists()||cfg.data().token!==token||!cfg.data().enabled)throw Error('A assinatura foi alterada. Tente novamente.');tx.update(calendarRef,{ready:true});});
+   if(previous&&previous!==token)try{await clearFeed(previous)}catch{/* acesso antigo já revogado */}
+   return token;
+ };
+ const deactivateCalendar=async()=>{authorized();const token=await f.runTransaction(db,async tx=>{const snap=await tx.get(calendarRef),old=snap.exists()?snap.data():{};tx.set(calendarRef,{enabled:false,ready:false,token:''});return old.token;});if(token)try{await clearFeed(token)}catch{/* regras já revogaram o acesso */}};
+ return {demo:false,activateCalendar,deactivateCalendar,login:(email,pw)=>h.signInWithEmailAndPassword(auth,email,pw),logout:()=>h.signOut(auth),reset:email=>h.sendPasswordResetEmail(auth,email),
+  save:async(type,id,record)=>{authorized();if(!['services','promotions','portfolio','feedbacks','entries'].includes(type))throw Error('Coleção inválida.');await f.setDoc(doc(type,String(id)),record)},
+  remove:async(type,id)=>{authorized();if(!['promotions','portfolio','feedbacks','entries'].includes(type))throw Error('Não permitido.');await f.deleteDoc(doc(type,String(id)))},
   saveSettings:async (v,payment)=>{authorized();const {address,...publicValues}=v,publicRef=doc('public','settings'),privateRef=doc('private','payment');await f.runTransaction(db,async tx=>{const [old,pr]=await Promise.all([tx.get(publicRef),tx.get(privateRef)]),oldAddress=String(old.exists()?old.data().address||'':address||'').trim(),privateValues=pr.exists()?pr.data():{};const migration=oldAddress&&!privateValues.studioAddress?{studioAddress:oldAddress}:{};tx.set(publicRef,publicValues);if(payment||Object.keys(migration).length)tx.set(privateRef,{...migration,...(payment||{})},{merge:true})})},
   saveCustomer:async(uid,v)=>{authorized();await f.setDoc(doc('customers',uid),v,{merge:true})},
   saveBooking:async b=>{
-   authorized();checkDeposit(b);const {uid,...value}=b,ref=doc('customers',uid,'requests',b.id),slotId=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(uid+'/'+b.id))),x=>x.toString(16).padStart(2,'0')).join('');
+   authorized();checkDeposit(b);const {uid,...value}=b,ref=doc('customers',uid,'requests',b.id),slotId=await eventKey(uid,b.id);
    await f.runTransaction(db,async tx=>{
     const current=await tx.get(ref),old=current.exists()?current.data():null;
     if(old&&b.expectedStatus&&old.status!==b.expectedStatus)throw Error('O status mudou. Reabra o agendamento antes de salvar.');
@@ -56,12 +78,14 @@ export async function createApi(config,onAuth,onChange,onError){
     const days=[...new Set([reserved(old)?old.date:null,reserved(b)?b.date:null].filter(Boolean))];
     const snapshots=[];for(const date of days)snapshots.push(await tx.get(doc('scheduleDays',date)));
     const setting=reserved(b)?await tx.get(doc('public','settings')):null;
+    const calendar=CB.confirmed(b)||CB.confirmed(old)?await tx.get(calendarRef):null;
     if(reserved(b)&&!CB.within(b.date,b.time,b.duration,CB.settings(setting?.exists()?setting.data():{})))throw Error('Horário fora da disponibilidade configurada.');
     for(let i=0;i<days.length;i++){const date=days[i],oldSlots=snapshots[i].exists()?snapshots[i].data().intervals||[]:[],intervals=oldSlots.filter(s=>s.id!==slotId);
       if(reserved(b)&&b.date===date){const start=CB.minutes(b.time),end=start+b.duration;if(CB.overlaps(intervals,slotId,start,end))throw Error('Já existe um atendimento reservado nesse horário.');intervals.push({id:slotId,start,end})}
       tx.set(doc('scheduleDays',date),{intervals});
     }
     tx.set(ref,value);
+    const cal=calendar?.exists()?calendar.data():{};if(cal.enabled&&validToken(cal.token)){const projection=calendarEvent(b,slotId);if(projection)tx.set(eventRef(cal.token,slotId),projection);else tx.delete(eventRef(cal.token,slotId));}
    });
   }};
 }

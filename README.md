@@ -1,12 +1,30 @@
-# Catizani Beauty — V6.2
-Site de maquiagem e administração, com a identidade e o fluxo de sinal da V6.1 preservados.
+# Catizani Beauty — V6.4
+Site de maquiagem e administração, com a identidade e o fluxo de sinal da V6.2 preservados.
 
 ## Instalação (GitHub + Netlify)
-1. Extraia este ZIP. Na raiz do repositório local, substitua integralmente a pasta dist-v4 e mantenha os arquivos netlify.toml, firebase.json, firestore.rules e README.md do pacote. Não copie o conteúdo interno de dist-v4 diretamente para a raiz. Não apague os dados do Firebase.
-2. As regras do Firestore são as mesmas da V6.1, já publicadas no projeto. Se ainda não estiverem publicadas: Firebase > Firestore > Regras > cole o arquivo firestore.rules inteiro e publique. Não use modo de teste.
-3. GitHub Desktop: commit e push para main. Netlify continua com publish = "dist-v4", sem base nem comando de build. Aguarde Published. Confira /versao.txt (V6.2).
+1. Extraia este ZIP. Na raiz do repositório local, substitua integralmente a pasta dist-v4, adicione a NOVA pasta netlify (com netlify/functions/calendar.mjs) e substitua os arquivos netlify.toml, firebase.json, firestore.rules e README.md pelos do pacote. Não copie o conteúdo interno de dist-v4 diretamente para a raiz. Não apague os dados do Firebase.
+2. Antes de enviar a versão V6.4 ao GitHub, publique as novas regras: Firebase > Firestore > Regras > cole o arquivo firestore.rules inteiro e publique. Elas acrescentam a forma de pagamento no pedido, a coleção de depoimentos e a assinatura protegida do calendário, preservando dados existentes. Não use modo de teste.
+3. GitHub Desktop: commit e push para main. Netlify continua com publish = "dist-v4", sem base nem comando de build, e detectará a função em netlify/functions. Aguarde Published. Confira /versao.txt (V6.4).
 4. Acesse /admin/ com a conta administrativa. Em Configurações, verifique os dados Pix e informe o endereço completo do espaço da Samara. Opcionalmente cole um link HTTPS do Google Maps; sem ele, o site gera um link de busca do Maps pelo endereço e cidade. Confira se o Maps aponta para o local certo. Salve. A chave Pix, endereço e link ficam no documento privado private/payment, acessível apenas ao UID administrativo. Se havia um endereço no campo público antigo, ao salvar as configurações ele migra para o documento privado.
 5. Faça um teste com uma conta de cliente separada. Não utilize dados reais de terceiros em testes.
+
+## V6.4 — Calendário automático do iPhone
+1. Após publicar o site e as regras, entre em /admin/ > Agenda > Calendário do iPhone.
+2. Clique em **Ativar calendário automático**. A integração inicial importa os agendamentos confirmados/concluídos que já existem. Se interromper antes de concluir, clique em Concluir ativação.
+3. Clique em **Copiar link do calendário**. No app Calendário do iPhone, toque em Calendários > Adicionar Calendário > Adicionar Assinatura de Calendário. Cole o link. No iOS 26, toque em Buscar, escolha nome/cor, selecione iCloud e toque em OK; em versões anteriores, os botões podem ser Assinar e Adicionar.
+4. A assinatura é somente leitura. Quando um agendamento é confirmado, remarcado, cancelado ou recusado no painel, o mesmo salvamento atualiza o calendário automaticamente. Concluídos permanecem no histórico. Pendentes e aguardando sinal não aparecem.
+5. A atualização do iPhone é periódica e controlada pelo aplicativo/iCloud, não instantânea. O horário do site é a fonte oficial. Não é preciso exportar arquivos nem reenviar links a cada atendimento. Alterações feitas diretamente no Firestore Console não acionam a atualização; use o painel.
+6. O link possui um token de 256 bits gerado no navegador e só é visível à administração. Guarde o link em sigilo. A assinatura contém primeiro nome, serviço, data, hora, duração e modalidade; não contém telefone, e-mail, endereço, chave Pix ou valores. É possível gerar outro link ou desativar a assinatura. Se trocar o link, remova a assinatura anterior do iPhone e adicione a nova.
+7. Não é necessário criar uma conta de serviço, compartilhar senha do iCloud ou adicionar secrets no Netlify: a função usa apenas o token da assinatura e uma projeção minimizada dos eventos; o Firebase impede listagem dos tokens e acesso aos pedidos reais. O serviço usa cotas de Functions e Firestore, sujeitas ao seu plano.
+8. Se a assinatura der erro: confira publicação de firestore.rules, se a função calendar aparece em Netlify > Functions, e se o painel mostra assinatura ativa. Não use regras públicas para os dados dos clientes.
+
+## V6.3 (mantida)
+- Agenda e botão Agendar horário exibem os agendamentos ativos da conta autenticada, com histórico e opção de novo agendamento. Sem agendamento ativo, mostra o fluxo normal de serviços.
+- Início: serviços em destaque, expansão de todos os serviços, portfólio e depoimentos.
+- Portfólio: as referências de demonstração são identificadas como ilustrativas; ao publicar fotos reais no painel, substituem as referências. Depoimentos: cadastre relatos reais e autorizados no painel (menu Marketing > Depoimentos), sem avaliações inventadas.
+- Checkout: escolha obrigatória Pix ou Dinheiro (forma do pagamento restante), campo de cupom e cálculo do desconto antes do sinal de 50%. O sinal continua via Pix após aprovação da Samara. Mensagem de WhatsApp mostra o desconto e o total. O painel distingue preferência da cliente de recebimento efetivo; confira o valor e cupom durante a análise.
+- A exportação manual anterior foi substituída pela assinatura de calendário automática descrita na V6.4.
+- Nenhuma coleção foi apagada ou migrada destrutivamente.
 
 ## V6.2
 - Cliente escolhe Presencial (no espaço da Samara) ou Domiciliar (na residência da cliente). O local selecionado consta no agendamento, perfil, painel, exportação e mensagens.

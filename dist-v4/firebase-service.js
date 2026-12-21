@@ -8,19 +8,19 @@ export async function connect(config,{onUser,onData,onError,onPublic}){
   // Dados públicos sem PII. Não dependem de sessão de cliente.
   if(onPublic){
     const listen=(ref,key,map)=>dbSdk.onSnapshot(ref,s=>onPublic(key,map(s)),()=>onPublic('unavailable',true));
-    for(const key of ['services','promotions','portfolio'])listen(key==='portfolio'?dbSdk.query(dbSdk.collection(db,key),dbSdk.where('active','==',true)):dbSdk.collection(db,key),key,s=>s.docs.map(d=>({...d.data(),id:key==='services'?Number(d.id):d.id})));
+    for(const key of ['services','promotions','portfolio','feedbacks'])listen(['portfolio','feedbacks'].includes(key)?dbSdk.query(dbSdk.collection(db,key),dbSdk.where('active','==',true)):dbSdk.collection(db,key),key,s=>s.docs.map(d=>({...d.data(),id:key==='services'?Number(d.id):d.id})));
     listen(dbSdk.doc(db,'public','settings'),'settings',s=>s.exists()?s.data():{});
     listen(dbSdk.collection(db,'scheduleDays'),'scheduleDays',s=>Object.fromEntries(s.docs.map(d=>[d.id,d.data().intervals||[]])));
   }
-  let unsubscribe=[], profile={name:'',phone:''}, bookings=[];
-  function clear(){unsubscribe.forEach(f=>f());unsubscribe=[];profile={name:'',phone:''};bookings=[];}
+  let unsubscribe=[], profile={name:'',phone:''}, bookings=[], bookingsReady=false;
+  function clear(){unsubscribe.forEach(f=>f());unsubscribe=[];profile={name:'',phone:''};bookings=[];bookingsReady=false;}
   await authSdk.setPersistence(auth,authSdk.browserSessionPersistence);
   authSdk.onAuthStateChanged(auth,u=>{
     clear();
     if(!u){onUser(null);return}
     onUser({uid:u.uid,name:u.displayName||'',email:u.email||''});
-    unsubscribe.push(dbSdk.onSnapshot(userRef(u.uid),snap=>{profile=snap.exists()?snap.data():{name:u.displayName||'',phone:''};onData(bookings,profile)},onError));
-    unsubscribe.push(dbSdk.onSnapshot(dbSdk.query(requestsRef(u.uid),dbSdk.orderBy('createdAt','asc')),snap=>{bookings=snap.docs.map(d=>({...d.data(),id:d.id}));onData(bookings,profile)},onError));
+    unsubscribe.push(dbSdk.onSnapshot(userRef(u.uid),snap=>{profile=snap.exists()?snap.data():{name:u.displayName||'',phone:''};onData(bookings,profile,bookingsReady)},onError));
+    unsubscribe.push(dbSdk.onSnapshot(dbSdk.query(requestsRef(u.uid),dbSdk.orderBy('createdAt','asc')),snap=>{bookings=snap.docs.map(d=>({...d.data(),id:d.id}));bookingsReady=true;onData(bookings,profile,bookingsReady)},onError));
   });
   return{
     login:(email,password,register)=>register?authSdk.createUserWithEmailAndPassword(auth,email,password):authSdk.signInWithEmailAndPassword(auth,email,password),

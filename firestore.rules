@@ -21,9 +21,10 @@ service cloud.firestore {
         // Cliente pode solicitar, mas nunca confirmar um horário ou pagamento.
         allow read: if owner(uid) || admin();
         allow create: if owner(uid)
-          && request.resource.data.keys().hasOnly(['id','services','serviceIds','date','time','duration','price','modality','status','name','phone','notes','createdAt','coupon','discount','email'])
+          && request.resource.data.keys().hasOnly(['id','services','serviceIds','date','time','duration','price','modality','status','name','phone','notes','createdAt','coupon','discount','email','preferredPayment'])
           && (!('coupon' in request.resource.data) || (request.resource.data.coupon is string && request.resource.data.coupon.size() <= 32))
           && (!('discount' in request.resource.data) || (request.resource.data.discount is number && request.resource.data.discount >= 0))
+          && (!('preferredPayment' in request.resource.data) || request.resource.data.preferredPayment in ['Pix','Dinheiro'])
           && request.resource.data.id == id
           && request.resource.data.status == 'Pendente'
           && request.resource.data.services is list && request.resource.data.services.size() > 0 && request.resource.data.services.size() <= 8
@@ -53,7 +54,30 @@ service cloud.firestore {
     match /services/{id} { allow read: if true; allow write: if admin(); }
     match /promotions/{id} { allow read: if true; allow write: if admin(); }
     match /portfolio/{id} { allow read: if admin() || resource.data.active == true; allow write: if admin(); }
+    match /feedbacks/{id} { allow read: if admin() || resource.data.active == true; allow write: if admin(); }
     match /private/payment { allow read, write: if admin(); }
+    // O token secreto de assinatura só é visível à administração.
+    match /private/calendar { allow read, write: if admin(); }
+    // Somente eventos minimizados, por caminho de alta entropia. Sem acesso à coleção real de clientes.
+    match /calendarSubscriptions/{token}/events/{eventId} {
+      allow get, list: if admin() || (
+        token.matches('^[a-f0-9]{64}$')
+        && get(/databases/$(database)/documents/private/calendar).data.enabled == true
+        && get(/databases/$(database)/documents/private/calendar).data.ready == true
+        && get(/databases/$(database)/documents/private/calendar).data.token == token
+      );
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['id','date','time','duration','firstName','service','modality','updatedAt'])
+        && request.resource.data.id == eventId
+        && request.resource.data.date is string && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.time is string && request.resource.data.time.matches('^[0-9]{2}:[0-9]{2}$')
+        && request.resource.data.duration is int && request.resource.data.duration > 0 && request.resource.data.duration <= 600
+        && request.resource.data.firstName is string && request.resource.data.firstName.size() <= 60
+        && request.resource.data.service is string && request.resource.data.service.size() <= 160
+        && request.resource.data.modality in ['Presencial','Domiciliar','A definir']
+        && request.resource.data.updatedAt is int;
+      allow delete: if admin();
+    }
     match /public/settings { allow read: if true; allow write: if admin(); }
     match /scheduleDays/{date} { allow read: if true; allow write: if admin(); }
     match /entries/{id} { allow read, write: if admin(); }

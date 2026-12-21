@@ -648,3 +648,43 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{min-width:0;min-inl
  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
  .modality-options{grid-template-columns:minmax(0,1fr)}
 }
+
+/* V6.3 — agenda pessoal, catálogo, galeria e depoimentos */
+.desktop-nav{gap:clamp(18px,2.2vw,35px)}
+.section-subtitle{font-size:15px;color:var(--muted);margin:8px 0 0;line-height:1.55}
+.featured-heading{display:flex;gap:12px;align-items:baseline;justify-content:space-between;margin:30px 0 18px}
+.featured-heading h3{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.featured-heading span{font-size:14px;color:var(--muted)}
+.show-more{display:flex;justify-content:center;margin:24px 0 10px}
+.show-more .btn{min-height:44px}
+.showcase-section,.feedback-section{margin-top:52px}
+.portfolio-showcase,.feedback-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.portfolio-tile{min-width:0;background:var(--cream);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.portfolio-tile>img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 43%}
+.portfolio-text{padding:18px 20px}
+.reference-label{display:block;color:var(--muted);margin-bottom:5px;font-size:12px}
+.portfolio-text h3{font-size:18px;line-height:1.4}
+.portfolio-text p{font-size:14px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.feedback-card{background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:25px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.feedback-card blockquote{font-size:16px;line-height:1.7;margin:0;overflow-wrap:anywhere;color:var(--ink)}
+.feedback-author{font-weight:600;font-size:15px;margin-top:auto}
+.rating{display:flex;gap:5px;color:var(--rose)}
+.rating svg{width:17px;height:17px;fill:#f2dbb9;stroke:currentColor}
+.feedback-empty{display:flex;align-items:center;gap:18px;border:1px solid var(--line);border-radius:12px;padding:23px;background:var(--cream)}
+.feedback-empty .quick-icon{flex:none}
+.feedback-empty p{color:var(--muted);font-size:15px;margin-top:5px}
+.agenda-overview{margin:24px 0 16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.agenda-overview h2{font-size:clamp(21px,3vw,29px)}
+.agenda-overview p{color:var(--muted);font-size:15px;margin-top:5px}
+.personal-agenda-panel{margin-bottom:20px}
+.personal-agenda-panel>h2{margin-bottom:16px}
+.agenda-history-link{margin:0 0 18px}
+.booking .status.confirmed{background:#e0eee4;color:#306347}
+.booking .status.awaiting{background:#f6ebca;color:#775715}
+.booking-info{min-width:0;overflow-wrap:anywhere}
+.payment-note{font-size:14px;line-height:1.6;color:var(--muted);margin:10px 0 0}
+.checkout-coupon{margin:18px 0}
+.coupon-applied{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px;color:#306347;font-size:14px}
+.coupon-applied svg{width:16px;height:16px;flex:none}
+@media(max-width:760px){.portfolio-showcase,.feedback-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.showcase-section,.feedback-section{margin-top:36px}.portfolio-text{padding:13px}.portfolio-text h3{font-size:16px}.section-title{flex-wrap:wrap;gap:10px}.feedback-card{padding:18px}.featured-heading{margin-top:24px}.agenda-overview .btn{width:100%;justify-content:center}.checkout-coupon input{min-width:0;font-size:16px}.checkout-coupon>div{min-width:0}}
+@media(max-width:440px){.portfolio-showcase,.feedback-grid{grid-template-columns:minmax(0,1fr)}.featured-heading{align-items:flex-start;flex-direction:column;gap:4px}.feedback-empty{padding:18px;align-items:flex-start}.personal-agenda-panel .booking{min-width:0}}
