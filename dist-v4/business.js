@@ -20,6 +20,18 @@ const CB = (() => {
   const dateLabel=v=>v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';
   const minutes=t=>{const m=/^(\d{2}):(\d{2})$/.exec(String(t));return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:NaN};
   const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  const portfolioDefaults=[
+    {id:'ref-natural',title:'Maquiagem natural',photo:'assets/beauty-0.webp',description:'Pele leve e iluminada.',order:0,active:true,illustrative:true},
+    {id:'ref-social',title:'Produção social',photo:'assets/beauty-1.webp',description:'Acabamento delicado e elegante.',order:1,active:true,illustrative:true},
+    {id:'ref-festas',title:'Maquiagem para festas',photo:'assets/beauty-3.webp',description:'Uma produção para ocasiões especiais.',order:2,active:true,illustrative:true},
+    {id:'ref-formaturas',title:'Maquiagem para formaturas',photo:'assets/makeup-0.webp',description:'Inspiração para celebrar grandes momentos.',order:3,active:true,illustrative:true}
+  ];
+  const feedbackDefaults=[
+    {id:'exemplo-avaliacao-01',name:'Cliente exemplo 1',rating:5,comment:'Exemplo de como um depoimento sobre uma maquiagem leve e delicada pode aparecer no site.',order:0,active:true,illustrative:true},
+    {id:'exemplo-avaliacao-02',name:'Cliente exemplo 2',rating:5,comment:'Exemplo de avaliação sobre uma produção para festa. Este texto é ilustrativo e será substituído por uma opinião real, autorizada pela cliente.',order:1,active:true,illustrative:true},
+    {id:'exemplo-avaliacao-03',name:'Cliente exemplo 3',rating:4,comment:'Exemplo de um comentário mais detalhado: a cliente pode contar como foi o atendimento, descrever o acabamento da maquiagem e compartilhar sua experiência com a profissional. Este comentário é apenas uma demonstração do espaço de avaliações, não representa um atendimento real.',order:2,active:true,illustrative:true}
+  ];
+  const galleryPhoto=(v,admin=false)=>portfolioDefaults.some(p=>p.photo===v)?(admin?'../':'')+v:image(v);
   const image=v=>{v=String(v||'');if(/^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<260000)return v;try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
   const catalog=overrides=>{const m=new Map(DEFAULT_SERVICES.map(s=>[s.id,{...s,active:true,photo:''}]));for(const s of overrides||[]){const id=Number(s.id);if(!Number.isSafeInteger(id)||id<=0)continue;const old=m.get(id)||{};m.set(id,{...old,...s,id,price:Math.max(0,Number(s.price)||0),duration:Math.min(600,Math.max(5,Number(s.duration)||60)),active:s.active!==false,img:assetMap[s.img]?s.img:'editorial',photo:image(s.photo)})}return [...m.values()]};
   const settings=s=>({...defaults,...(s||{}),whatsapp:phone(s?.whatsapp)||defaults.whatsapp,days:Array.isArray(s?.days)?s.days:defaults.days,blocked:Array.isArray(s?.blocked)?s.blocked:[]});
@@ -67,6 +79,6 @@ const CB = (() => {
    const encoder=new TextEncoder();return lines.map(line=>{let parts=[],part='',len=0;for(const c of line){const n=encoder.encode(c).length;if(len+n>75){parts.push(part);part=' ';len=1}part+=c;len+=n}parts.push(part);return parts.join('\r\n')}).join('\r\n')+'\r\n';
   };
   const validDateForCalendar=(d,t)=>/^\d{4}-\d{2}-\d{2}$/.test(String(d))&&Number.isFinite(minutes(t))&&Number.isFinite(new Date(d+'T12:00:00Z').getTime());
-  return {defaults,categories,assetMap,esc,money,norm,day,dateLabel,minutes,time,image,catalog,settings,validDate,within,overlaps,discount,slots,confirmed,reserved,deposit,phone,wa,paymentOptions,preferredPayment,modalities,modality,modalityLabel,mapLink,requestMessage,adminMessage,calendarICS};
+  return {defaults,categories,assetMap,portfolioDefaults,feedbackDefaults,galleryPhoto,esc,money,norm,day,dateLabel,minutes,time,image,catalog,settings,validDate,within,overlaps,discount,slots,confirmed,reserved,deposit,phone,wa,paymentOptions,preferredPayment,modalities,modality,modalityLabel,mapLink,requestMessage,adminMessage,calendarICS};
 })();
 window.CB=CB;

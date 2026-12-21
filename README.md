@@ -1,12 +1,20 @@
-# Catizani Beauty — V6.4
+# Catizani Beauty — V6.5
 Site de maquiagem e administração, com a identidade e o fluxo de sinal da V6.2 preservados.
 
 ## Instalação (GitHub + Netlify)
 1. Extraia este ZIP. Na raiz do repositório local, substitua integralmente a pasta dist-v4, adicione a NOVA pasta netlify (com netlify/functions/calendar.mjs) e substitua os arquivos netlify.toml, firebase.json, firestore.rules e README.md pelos do pacote. Não copie o conteúdo interno de dist-v4 diretamente para a raiz. Não apague os dados do Firebase.
-2. Antes de enviar a versão V6.4 ao GitHub, publique as novas regras: Firebase > Firestore > Regras > cole o arquivo firestore.rules inteiro e publique. Elas acrescentam a forma de pagamento no pedido, a coleção de depoimentos e a assinatura protegida do calendário, preservando dados existentes. Não use modo de teste.
-3. GitHub Desktop: commit e push para main. Netlify continua com publish = "dist-v4", sem base nem comando de build, e detectará a função em netlify/functions. Aguarde Published. Confira /versao.txt (V6.4).
+2. Antes de enviar a versão V6.5 ao GitHub, publique as novas regras: Firebase > Firestore > Regras > cole o arquivo firestore.rules inteiro e publique. Elas acrescentam a forma de pagamento no pedido, a coleção de depoimentos, avaliação moderada e a assinatura protegida do calendário, preservando dados existentes. Não use modo de teste.
+3. GitHub Desktop: commit e push para main. Netlify continua com publish = "dist-v4", sem base nem comando de build, e detectará a função em netlify/functions. Aguarde Published. Confira /versao.txt (V6.5).
 4. Acesse /admin/ com a conta administrativa. Em Configurações, verifique os dados Pix e informe o endereço completo do espaço da Samara. Opcionalmente cole um link HTTPS do Google Maps; sem ele, o site gera um link de busca do Maps pelo endereço e cidade. Confira se o Maps aponta para o local certo. Salve. A chave Pix, endereço e link ficam no documento privado private/payment, acessível apenas ao UID administrativo. Se havia um endereço no campo público antigo, ao salvar as configurações ele migra para o documento privado.
 5. Faça um teste com uma conta de cliente separada. Não utilize dados reais de terceiros em testes.
+
+## V6.5 — Agendamentos interativos, portfólio e avaliações
+- Minha agenda e Minha conta: clique em qualquer agendamento para abrir o cartão de detalhes, com serviços, data, hora, status, pagamento recebido, saldo restante, cupom, modalidade, observações e endereço combinado.
+- Presencial: somente após a confirmação do sinal, o endereço e o link do Google Maps são gravados no documento particular da cliente. Para agendamentos existentes sem endereço, basta entrar no admin após a atualização; os registros confirmados são preenchidos automaticamente se o endereço já estiver configurado. Cadastre-o em Configurações caso ainda não esteja. No domiciliar, Samara pode registrar o endereço combinado ao editar o atendimento.
+- Portfólio e depoimentos: na primeira entrada administrativa, as quatro fotos ilustrativas e três exemplos de avaliação são incluídos no banco como registros editáveis. O marcador de inicialização impede recriação após exclusão; registros existentes não são apagados. Edite, substitua as fotos, oculte ou exclua pelo painel. Identifique referências fictícias até que tenham sido substituídas por trabalhos reais.
+- Avaliações: depois de marcar um atendimento como Concluído, a cliente acessa o agendamento na conta ou agenda e envia nome autorizado, nota e comentário. Samara aprova ou desaprova em Depoimentos > Avaliações recebidas. Apenas depoimentos autorizados e aprovados aparecem no site; desaprovar remove a publicação. Exemplos fictícios são claramente rotulados e podem ser excluídos. Avatar neutro com as iniciais do nome e opção Ler mais em textos longos.
+- E-mail administrativo: campo vazio, sem preenchimento incorreto. Use o e-mail cadastrado no Firebase. A conta e o UID administrativo não foram alterados.
+- Regras incluem a correção do campo reservado service que gerava erro de sintaxe na V6.4.
 
 ## V6.4 — Calendário automático do iPhone
 1. Após publicar o site e as regras, entre em /admin/ > Agenda > Calendário do iPhone.

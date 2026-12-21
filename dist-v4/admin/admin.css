@@ -133,3 +133,13 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .calendar-sync-main small{display:block;line-height:1.5;margin-top:7px}
 .calendar-sync-actions{justify-content:flex-start;gap:8px}
 @media(max-width:600px){.calendar-sync{gap:15px}.calendar-sync-main{flex-basis:100%}.calendar-sync-actions{width:100%}.calendar-sync-actions .btn{flex:1 1 auto;white-space:normal}.calendar-sync-actions .primary{flex-basis:100%}}
+
+/* V6.5 — gestão da galeria e moderação */
+.sample-label{display:block;color:#855862;margin:7px 0;font-size:12px;font-weight:600}
+.service-bottom{flex-wrap:wrap;gap:7px}
+.review-moderation{margin-bottom:24px}
+.review-moderation>p,.review-moderation>h2{margin-bottom:12px}
+.review-moderation .feedback-admin-grid{margin-top:14px}
+.feedback-admin-card p{white-space:pre-wrap;overflow-wrap:anywhere}
+.feedback-admin-card .actions{flex-wrap:wrap}
+@media(max-width:600px){.review-moderation .panel{padding:16px}.feedback-admin-card .actions .btn{flex:1}}
