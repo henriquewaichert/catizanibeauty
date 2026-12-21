@@ -1,1 +1,2 @@
-CATIZANI BEAUTY - V4-DEPLOY-20261221
+[build]
+  publish = "dist-v4"
