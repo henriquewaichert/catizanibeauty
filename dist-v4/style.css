@@ -616,3 +616,17 @@ dialog{border-radius:13px}
  .portrait-figure figcaption small{font-size:11px}
  .section-title h2{font-size:25px;font-weight:700;letter-spacing:-.025em}
 }
+/* V6 — dados editáveis do catálogo e da empresa, sem alterar o banner aprovado. */
+.photo{position:relative;overflow:hidden}.dynamic-photo{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover}.portfolio-img{display:block;width:100%;aspect-ratio:1.3;object-fit:cover}.coupon-row{margin:15px 0}.coupon-row label{display:block;font-weight:700;font-size:13px;margin-bottom:6px;color:var(--ink)}.coupon-row>div{display:flex;gap:7px}.coupon-row input{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit}.coupon-row .btn{padding:9px 11px;min-height:40px}.footer-links{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:flex-end}.footer-links a{color:var(--rose);text-decoration:underline}.footer-address{display:block;color:var(--muted);margin-top:3px}
+@media(max-width:640px){.footer-links{justify-content:center}.portfolio-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Sinal e comunicação da solicitação */
+.deposit-row{margin-top:12px;border-top:1px solid #e7d9d6;padding-top:12px}
+.wa-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;margin:12px 0}
+.wa-link svg{width:19px;height:19px;flex-shrink:0}
+.wa-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.wa-preview{width:min(100%,480px);text-align:left;border:1px solid #e4d7d4;padding:14px;border-radius:8px;margin:12px auto}
+.wa-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.5}
+.status.awaiting{background:#f6ead1;color:#79531e}
+.booking-info .wa-link{margin:10px 0 0}
+#booking-form input[readonly]{background:#f5eeeb;color:#5d514d}

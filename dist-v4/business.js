@@ -1,0 +1,48 @@
+'use strict';
+const DEFAULT_SERVICES=[
+{id:101,cat:'Social e natural',name:'Maquiagem social',price:110,duration:60,img:'editorial',desc:'Maquiagem elegante e versátil para diferentes ocasiões.',details:'Preparação de pele e acabamento personalizado, escolhidos de acordo com seu estilo.'},
+{id:102,cat:'Social e natural',name:'Maquiagem natural',price:90,duration:45,img:'natural',desc:'Pele leve e iluminada, com tons suaves.',details:'Uma produção leve que realça os traços naturais, com acabamento delicado.'},
+{id:103,cat:'Ocasiões especiais',name:'Maquiagem para festas',price:130,duration:75,img:'party',desc:'Uma produção marcante para comemorações e eventos.',details:'Maquiagem personalizada para festas, com cores e acabamento combinados à ocasião.'},
+{id:104,cat:'Ocasiões especiais',name:'Maquiagem para formandas',price:150,duration:90,img:'graduate',desc:'Produção para celebrar uma conquista especial.',details:'Uma maquiagem elaborada para a cerimônia e a comemoração de formatura.'},
+{id:105,cat:'Ocasiões especiais',name:'Maquiagem para madrinhas',price:150,duration:90,img:'bridesmaid',desc:'Maquiagem sofisticada, pensada para casamentos.',details:'Produção escolhida conforme o estilo da cliente, o traje e a ocasião.'},
+{id:106,cat:'Ocasiões especiais',name:'Maquiagem para ensaios fotográficos',price:120,duration:75,img:'editorial',desc:'Acabamento pensado para realçar sua beleza nas fotos.',details:'Maquiagem adaptada ao conceito do ensaio e ao tipo de iluminação.'},
+{id:107,cat:'Social e natural',name:'Maquiagem para pele madura',price:120,duration:60,img:'mature',desc:'Valorize seus traços com uma maquiagem suave.',details:'Preparação e acabamento personalizados, respeitando a textura e as necessidades da pele.'},
+{id:108,cat:'Finalização',name:'Aplicação de cílios postiços',price:35,duration:20,img:'lashes',desc:'Realce o olhar com uma aplicação delicada.',details:'Aplicação de cílios postiços conforme a preferência de volume e acabamento.'}
+];
+const CB = (() => {
+  const defaults={name:'Catizani Beauty',professional:'Samara Catizani',city:'Itabira, MG',address:'',whatsapp:'5531998495975',instagram:'',policy:'Horários e valores sujeitos à confirmação da profissional.',days:[1,2,3,4,5,6],start:'09:00',end:'18:00',breakStart:'12:00',breakEnd:'13:00',step:30,advance:90,blocked:[]};
+  const categories=['Social e natural','Ocasiões especiais','Finalização','Combos'];
+  const assetMap={editorial:'beauty-0.webp',natural:'beauty-1.webp',party:'beauty-3.webp',graduate:'makeup-0.webp',bridesmaid:'makeup-1.webp',mature:'makeup-2.webp',lashes:'makeup-3.webp'};
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const day=d=>{const x=new Date(d||Date.now());return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  const dateLabel=v=>v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+  const minutes=t=>{const m=/^(\d{2}):(\d{2})$/.exec(String(t));return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:NaN};
+  const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  const image=v=>{v=String(v||'');if(/^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<260000)return v;try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
+  const catalog=overrides=>{const m=new Map(DEFAULT_SERVICES.map(s=>[s.id,{...s,active:true,photo:''}]));for(const s of overrides||[]){const id=Number(s.id);if(!Number.isSafeInteger(id)||id<=0)continue;const old=m.get(id)||{};m.set(id,{...old,...s,id,price:Math.max(0,Number(s.price)||0),duration:Math.min(600,Math.max(5,Number(s.duration)||60)),active:s.active!==false,img:assetMap[s.img]?s.img:'editorial',photo:image(s.photo)})}return [...m.values()]};
+  const settings=s=>({...defaults,...(s||{}),whatsapp:phone(s?.whatsapp)||defaults.whatsapp,days:Array.isArray(s?.days)?s.days:defaults.days,blocked:Array.isArray(s?.blocked)?s.blocked:[]});
+  const validDate=(date,opts)=>{const d=new Date(date+'T12:00:00');return !Number.isNaN(d.getTime())&&opts.days.includes(d.getDay())&&!opts.blocked.includes(date)};
+  const within=(date,start,duration,opts)=>{const t=minutes(start),e=t+duration;return validDate(date,opts)&&Number.isFinite(t)&&duration>0&&t>=minutes(opts.start)&&e<=minutes(opts.end)&&(!opts.breakStart||!opts.breakEnd||!(t<minutes(opts.breakEnd)&&e>minutes(opts.breakStart)))};
+  const overlaps=(slots,id,start,end)=>slots.some(s=>s.id!==id&&start<s.end&&end>s.start);
+  const discount=(promos,code,total,today=day())=>{const p=(promos||[]).find(p=>p.active!==false&&String(p.code).toUpperCase()===String(code||'').trim().toUpperCase()&&(!p.start||p.start<=today)&&(!p.end||p.end>=today));if(!p||total<(Number(p.min)||0))return 0;const amount=p.kind==='percent'?total*(Number(p.value)||0)/100:Number(p.value)||0;return Math.round(Math.min(total,Math.max(0,amount))*100)/100};
+  const slots=(date,duration,opts,occupied=[],now=new Date())=>{if(!validDate(date,opts)||!duration)return [];const result=[];for(let t=minutes(opts.start);Number.isFinite(t)&&t+duration<=minutes(opts.end);t+=Math.max(15,Number(opts.step)||30)){if(date===day(now)&&t<=now.getHours()*60+now.getMinutes())continue;if(within(date,time(t),duration,opts)&&!overlaps(occupied,'',t,t+duration))result.push(time(t))}return result};
+  const confirmed=b=>['Confirmado','Concluído'].includes(b?.status);
+  const reserved=b=>confirmed(b)||b?.status==='Aguardando sinal';
+  const deposit=v=>Math.ceil(Math.max(0,Math.round(Number(v)*100)||0)/2)/100;
+  const phone=v=>{let n=String(v||'').replace(/\D/g,'');if(n.length===10||n.length===11)n='55'+n;return /^55[1-9][0-9](?:9[0-9]{8}|[2-5][0-9]{7})$/.test(n)?n:''};
+  const wa=(number,message)=>{const n=phone(number);return n?'https://wa.me/'+n+'?text='+encodeURIComponent(message):''};
+  const details=b=>'*Serviço:* '+(Array.isArray(b.services)?b.services.map(String).join(' + '):'Maquiagem')+'\n*Data:* '+dateLabel(b.date)+' às '+b.time+'\n*Valor total:* '+money(b.price);
+  const requestMessage=(b,s)=>'Olá, '+s.professional.split(' ')[0]+'! Meu nome é '+b.name+'. Fiz uma solicitação de agendamento pelo site da Catizani Beauty.\n\n'+details(b)+' (estimado)\n*Sinal de 50% (após aprovação):* '+money(deposit(b.price))+'\n\nAguardo sua confirmação da disponibilidade. Obrigada!';
+  const adminMessage=(b,s,p={})=>{
+   const hello='Olá, '+b.name+'! Tudo bem? Aqui é a '+s.professional.split(' ')[0]+', da Catizani Beauty.\n\n';
+   if(b.status==='Recusado')return hello+'Recebi sua solicitação, mas infelizmente não conseguirei atender neste horário.\n\n'+details(b)+'\n\nPodemos verificar outra data ou horário? Obrigada pela compreensão!';
+   if(b.status==='Cancelado')return hello+'Seu agendamento foi cancelado.\n\n'+details(b)+'\n\nSe desejar remarcar, estou à disposição!';
+   if(confirmed(b))return hello+'Seu horário está *confirmado*!\n\n'+details(b)+'\n*Valor recebido:* '+money(b.paidAmount)+'\n*Restante:* '+money(Math.max(0,Number(b.price)-Number(b.paidAmount||0)))+'\n\nObrigada pela confiança. Te espero!';
+   const due=Math.max(0,Math.round((deposit(b.price)-Number(b.paidAmount||0))*100)/100);
+   return hello+'Conferi a agenda e o horário está disponível! Para garantir sua reserva, preciso do sinal de 50%.\n\n'+details(b)+'\n*Sinal (50%):* '+money(deposit(b.price))+(Number(b.paidAmount)>0?'\n*Já recebido:* '+money(b.paidAmount)+'\n*Falta para o sinal:* '+money(due):'')+'\n*Restante no atendimento:* '+money(Math.max(0,Number(b.price)-Math.max(deposit(b.price),Number(b.paidAmount||0))))+'\n\n*Pix:* '+(p.pixKey||'[chave Pix não cadastrada]')+'\n*Titular:* '+(p.pixHolder||'[titular não cadastrado]')+(p.pixBank?'\n*Instituição:* '+p.pixBank:'')+'\n\nPor favor, envie o comprovante por aqui. Assim que eu conferir o pagamento, confirmarei seu agendamento. Obrigada!';
+  };
+  return {defaults,categories,assetMap,esc,money,norm,day,dateLabel,minutes,time,image,catalog,settings,validDate,within,overlaps,discount,slots,confirmed,reserved,deposit,phone,wa,requestMessage,adminMessage};
+})();
+window.CB=CB;

@@ -1,19 +1,29 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.uid == 'EiNig0MQdaSJaj9MQIni9c777cB2'; }
     function owner(uid) { return request.auth != null && request.auth.uid == uid; }
     match /customers/{uid} {
-      allow read: if owner(uid);
-      allow create, update: if owner(uid)
-        && request.resource.data.keys().hasOnly(['name','phone'])
+      allow read: if owner(uid) || admin();
+      allow create: if owner(uid)
+        && request.resource.data.keys().hasOnly(['name','phone','email'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 70
-        && request.resource.data.phone is string && request.resource.data.phone.size() <= 20;
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+        && (!('email' in request.resource.data) || (request.resource.data.email is string && request.resource.data.email == request.auth.token.email));
+      allow update: if owner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','phone','email'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 70
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['email']) || (request.resource.data.email is string && request.resource.data.email == request.auth.token.email));
+      allow create, update: if admin();
       allow delete: if false;
       match /requests/{id} {
         // Cliente pode solicitar, mas nunca confirmar um horário ou pagamento.
-        allow read: if owner(uid);
+        allow read: if owner(uid) || admin();
         allow create: if owner(uid)
-          && request.resource.data.keys().hasOnly(['id','services','serviceIds','date','time','duration','price','modality','status','name','phone','notes','createdAt'])
+          && request.resource.data.keys().hasOnly(['id','services','serviceIds','date','time','duration','price','modality','status','name','phone','notes','createdAt','coupon','discount','email'])
+          && (!('coupon' in request.resource.data) || (request.resource.data.coupon is string && request.resource.data.coupon.size() <= 32))
+          && (!('discount' in request.resource.data) || (request.resource.data.discount is number && request.resource.data.discount >= 0))
           && request.resource.data.id == id
           && request.resource.data.status == 'Pendente'
           && request.resource.data.services is list && request.resource.data.services.size() > 0 && request.resource.data.services.size() <= 8
@@ -24,15 +34,29 @@ service cloud.firestore {
           && request.resource.data.price is number && request.resource.data.price >= 0
           && request.resource.data.modality is string && request.resource.data.modality.size() <= 80
           && request.resource.data.name is string && request.resource.data.name.size() <= 70
-          && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+          && request.resource.data.phone is string && request.resource.data.phone.matches('^55[1-9][0-9](9[0-9]{8}|[2-5][0-9]{7})$')
+          && request.resource.data.email is string && request.resource.data.email.size() <= 120 && request.resource.data.email == request.auth.token.email
           && request.resource.data.notes is string && request.resource.data.notes.size() <= 250
           && request.resource.data.createdAt is int;
         allow update: if owner(uid) && resource.data.status == 'Pendente'
           && request.resource.data.status == 'Cancelado'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+        allow create, update: if admin()
+          && request.resource.data.status in ['Pendente','Aguardando sinal','Confirmado','Concluído','Recusado','Cancelado']
+          && (!(request.resource.data.status in ['Confirmado','Concluído']) || (request.resource.data.paidAmount is number && request.resource.data.price is number && request.resource.data.paidAmount >= request.resource.data.price / 2));
         allow delete: if false;
       }
     }
+    // Consultas globais de solicitações são exclusivas da administração.
+    match /{path=**}/requests/{id} { allow read: if admin(); }
+    // Dados públicos não contêm informações de clientes nem pagamentos.
+    match /services/{id} { allow read: if true; allow write: if admin(); }
+    match /promotions/{id} { allow read: if true; allow write: if admin(); }
+    match /portfolio/{id} { allow read: if admin() || resource.data.active == true; allow write: if admin(); }
+    match /private/payment { allow read, write: if admin(); }
+    match /public/settings { allow read: if true; allow write: if admin(); }
+    match /scheduleDays/{date} { allow read: if true; allow write: if admin(); }
+    match /entries/{id} { allow read, write: if admin(); }
     match /{document=**} { allow read, write: if false; }
   }
 }
