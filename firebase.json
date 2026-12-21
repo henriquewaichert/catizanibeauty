@@ -1,28 +1,26 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fcf7f5">
-<title>Catizani Beauty | Maquiagens</title>
-<meta name="description" content="Escolha sua maquiagem e agende seu horário com a Catizani Beauty.">
-<link rel="icon" href="assets/logo.webp">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="header"><div class="header-inner">
-<a href="#inicio" class="brand" aria-label="Catizani Beauty, início"><img src="assets/logo.webp" alt="Logo Catizani Beauty"><span><strong>CATIZANI</strong><small>— BEAUTY —</small></span></a>
-<nav class="desktop-nav" aria-label="Navegação principal"><a href="#inicio" data-nav="inicio">Início</a><a href="#servicos" data-nav="servicos">Serviços</a><a href="#agenda" data-nav="agenda">Agenda</a></nav>
-<div class="header-actions"><button class="iconbtn profile-top" data-go="perfil" aria-label="Meu perfil" data-icon="user"></button><button class="iconbtn bag-top" data-drawer-open aria-label="Minha sacola"><span data-icon="bag"></span><span class="count hidden" id="cart-count">0</span></button><button class="btn primary header-book" data-go="agenda"><span data-icon="calendar"></span> Agendar horário</button></div>
-</div></header>
-<div class="demo-bar"><span class="demo-dot"></span> Protótipo · Valores, fotos e horários ilustrativos</div>
-<main id="app" tabindex="-1"></main>
-<footer class="footer"><div class="footer-inner"><div class="footer-brand"><img src="assets/logo.webp" alt=""><div><strong>Catizani Beauty</strong><small>Maquiagem profissional</small></div></div><div>Itabira, MG</div><div>Desenvolvido por DEV Waichert</div></div></footer>
-<nav class="mobile-nav" aria-label="Navegação mobile"><a href="#inicio" data-nav="inicio"><span data-icon="home"></span>Início</a><a href="#servicos" data-nav="servicos"><span data-icon="sparkles"></span>Serviços</a><a href="#agenda" data-nav="agenda"><span data-icon="calendar"></span>Agenda</a><button type="button" data-drawer-open aria-label="Abrir sacola"><span class="mobile-bag"><span data-icon="bag"></span><span id="mobile-count" class="count hidden">0</span></span>Sacola</button><a href="#perfil" data-nav="perfil"><span data-icon="user"></span>Perfil</a></nav>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-<dialog id="modal"><div id="modal-content"></div></dialog>
-<dialog id="cart-drawer" aria-labelledby="drawer-title"><div id="drawer-content"></div></dialog>
-<script src="firebase-config.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+// O SDK modular é carregado apenas quando há um projeto Firebase configurado.
+const SDK='https://www.gstatic.com/firebasejs/11.10.0/';
+export async function connect(config,{onUser,onData,onError}){
+  const [appSdk,authSdk,dbSdk]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);
+  const app=appSdk.initializeApp(config),auth=authSdk.getAuth(app),db=dbSdk.getFirestore(app);
+  const userRef=uid=>dbSdk.doc(db,'customers',uid), requestsRef=uid=>dbSdk.collection(db,'customers',uid,'requests');
+  const current=()=>{if(!auth.currentUser)throw new Error('Sessão necessária.');return auth.currentUser.uid;};
+  let unsubscribe=[], profile={name:'',phone:''}, bookings=[];
+  function clear(){unsubscribe.forEach(f=>f());unsubscribe=[];profile={name:'',phone:''};bookings=[];}
+  await authSdk.setPersistence(auth,authSdk.browserSessionPersistence);
+  authSdk.onAuthStateChanged(auth,u=>{
+    clear();
+    if(!u){onUser(null);return}
+    onUser({uid:u.uid,name:u.displayName||'',email:u.email||''});
+    unsubscribe.push(dbSdk.onSnapshot(userRef(u.uid),snap=>{profile=snap.exists()?snap.data():{name:u.displayName||'',phone:''};onData(bookings,profile)},onError));
+    unsubscribe.push(dbSdk.onSnapshot(dbSdk.query(requestsRef(u.uid),dbSdk.orderBy('createdAt','asc')),snap=>{bookings=snap.docs.map(d=>({...d.data(),id:d.id}));onData(bookings,profile)},onError));
+  });
+  return{
+    login:(email,password,register)=>register?authSdk.createUserWithEmailAndPassword(auth,email,password):authSdk.signInWithEmailAndPassword(auth,email,password),
+    reset:email=>authSdk.sendPasswordResetEmail(auth,email),
+    logout:()=>authSdk.signOut(auth),
+    saveProfile:data=>dbSdk.setDoc(userRef(current()),data,{merge:true}),
+    createRequest:request=>dbSdk.setDoc(dbSdk.doc(requestsRef(current()),request.id),{...request,status:'Pendente'}),
+    cancel:id=>dbSdk.updateDoc(dbSdk.doc(requestsRef(current()),id),{status:'Cancelado'})
+  }
+}
