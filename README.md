@@ -1,20 +1,23 @@
-# Catizani Beauty — V6.1
-Site de maquiagem e administração, com a identidade da V6 preservada.
+# Catizani Beauty — V6.2
+Site de maquiagem e administração, com a identidade e o fluxo de sinal da V6.1 preservados.
 
 ## Instalação (GitHub + Netlify)
-1. Extraia este ZIP. Na raiz do repositório local, substitua integralmente a pasta dist-v4 e os arquivos netlify.toml, firebase.json, firestore.rules e README.md. Não copie o conteúdo interno de dist-v4 diretamente para a raiz. Não apague os dados do Firebase.
-2. Firebase > Firestore Database > Regras: cole o conteúdo integral de firestore.rules e clique em Publicar. As novas regras protegem os dados de clientes e os dados privados de pagamento. Não use modo de teste.
-3. GitHub Desktop: commit e push para main. Netlify continua com publish = "dist-v4", sem base nem comando de build. Aguarde Published. Confira /versao.txt (V6.1).
-4. Acesse /admin/ com a conta administrativa já cadastrada. Em Configurações, confirme o WhatsApp +55 31 99849-5975, cadastre a chave Pix informada pela Samara, o titular SAMARA CATIZANI DE SÁ e a instituição Mercado Pago. Salve. Por segurança, a chave não está no código público: fica exclusivamente em private/payment, acessível pelo UID administrativo.
-5. Authentication: confirme que o login por e-mail/senha está ativado e que o domínio de produção está autorizado. As configurações web do Firebase existentes foram preservadas.
+1. Extraia este ZIP. Na raiz do repositório local, substitua integralmente a pasta dist-v4 e mantenha os arquivos netlify.toml, firebase.json, firestore.rules e README.md do pacote. Não copie o conteúdo interno de dist-v4 diretamente para a raiz. Não apague os dados do Firebase.
+2. As regras do Firestore são as mesmas da V6.1, já publicadas no projeto. Se ainda não estiverem publicadas: Firebase > Firestore > Regras > cole o arquivo firestore.rules inteiro e publique. Não use modo de teste.
+3. GitHub Desktop: commit e push para main. Netlify continua com publish = "dist-v4", sem base nem comando de build. Aguarde Published. Confira /versao.txt (V6.2).
+4. Acesse /admin/ com a conta administrativa. Em Configurações, verifique os dados Pix e informe o endereço completo do espaço da Samara. Opcionalmente cole um link HTTPS do Google Maps; sem ele, o site gera um link de busca do Maps pelo endereço e cidade. Confira se o Maps aponta para o local certo. Salve. A chave Pix, endereço e link ficam no documento privado private/payment, acessível apenas ao UID administrativo. Se havia um endereço no campo público antigo, ao salvar as configurações ele migra para o documento privado.
+5. Faça um teste com uma conta de cliente separada. Não utilize dados reais de terceiros em testes.
 
-## Novo fluxo
-- Cliente entra na conta, escolhe os serviços e data/hora, informa nome, e-mail da conta e WhatsApp válido com DDD. A solicitação é salva como Pendente no Firestore antes de abrir wa.me com mensagem pronta. O cliente toca em Enviar; se o WhatsApp não abrir, pode usar o botão no site ou no perfil.
-- Samara abre Agendamentos, analisa o pedido, confere preço e duração, aprova e pede sinal ou recusa. Aprovação muda para Aguardando sinal, reserva o horário (transação e verificação de conflitos) e abre o diálogo com mensagem completa e dados Pix. Recusa libera o horário e prepara mensagem sem Pix.
-- Depois de conferir o comprovante, registre o valor recebido, a forma Pix e a data. Confirme após receber pelo menos 50% do valor final (centavos arredondados para cima). A mensagem de confirmação informa o valor recebido e o restante. Não existe cobrança automática nem integração de e-mail. O WhatsApp não é enviado automaticamente: a pessoa precisa tocar em Enviar.
-- O horário fica bloqueado enquanto aguarda o sinal; se a cliente desistir, Samara deve recusar ou cancelar manualmente. Não há expiração automática.
-- Pedidos novos exigem e-mail e telefone. Registros antigos podem precisar ser complementados ao editar.
-- A área administrativa e as demais funções da V6 permanecem disponíveis: calendário, agenda, solicitações, clientes, portfólio, catálogo, cupons, disponibilidade, financeiro e CSV. Fotos e valores de referência devem ser aprovados pela profissional antes da abertura da agenda ao público.
+## V6.2
+- Cliente escolhe Presencial (no espaço da Samara) ou Domiciliar (na residência da cliente). O local selecionado consta no agendamento, perfil, painel, exportação e mensagens.
+- Presencial: na aprovação, a mensagem solicita o sinal de 50% e avisa que o endereço será enviado após confirmação. Apenas após registrar o sinal e confirmar o agendamento, a mensagem inclui endereço e link de localização. Para novas confirmações presenciais, cadastre o endereço privado primeiro. Registros antigos que não tenham modalidade definida podem ser editados; escolha a modalidade antes de aprovar ou confirmar. Agendamentos históricos não são alterados automaticamente.
+- Domiciliar: a mensagem de aprovação pede o endereço completo da cliente pelo WhatsApp; confirmação reforça essa solicitação caso ainda não tenha sido enviada. A localização da Samara não vai na mensagem. Não existe taxa de deslocamento automática; o valor final pode ser ajustado durante a análise.
+- Aprovar e pedir sinal, Recusar e Confirmar após receber sinal ficam na área fixa inferior do formulário de edição. Salvar alterações e Cancelar permanecem como ações secundárias. O botão de WhatsApp permanece disponível após a decisão.
+- Ajustes responsivos: horários, status e ações sem disputa pela mesma linha; campos de data/hora contidos no formulário; controles de edição em 16px em telas menores para evitar zoom automático do iOS; zoom manual de acessibilidade preservado.
 
-## Validação
-Foram preservadas as imagens, configuração web, UID administrativo e estrutura de deploy da V6. Antes de atender clientes reais, teste com uma conta separada e a conta de Samara: envio da solicitação, mensagens, aprovação, conflito de horários, recusa, recebimento e confirmação. O painel não verifica transações Pix automaticamente; a confirmação do recebimento é manual. Nenhum teste foi feito no banco real ou deploy de produção durante esta atualização.
+## Fluxo de agendamento
+- Cliente entra na conta, escolhe serviços, data e hora, informa nome, email da conta, WhatsApp e modalidade. O pedido é salvo como Pendente antes de abrir o WhatsApp.
+- Samara analisa, confere valores e duração, aprova e pede sinal ou recusa. Aprovação muda para Aguardando sinal, reserva o horário e prepara mensagem (sem envio automático).
+- Registre o valor recebido, forma de pagamento e data. Confirmação exige pelo menos 50% do valor final. O horário permanece bloqueado enquanto aguarda sinal; cancelamento ou recusa liberam a vaga. Não há vencimento automático.
+- WhatsApp exige que a pessoa toque em Enviar. Não há integração automática com Pix, e-mail ou WhatsApp Business API.
+- O restante das funcionalidades e os dados existentes da V6.1 foram preservados.

@@ -630,3 +630,21 @@ dialog{border-radius:13px}
 .status.awaiting{background:#f6ead1;color:#79531e}
 .booking-info .wa-link{margin:10px 0 0}
 #booking-form input[readonly]{background:#f5eeeb;color:#5d514d}
+
+/* V6.2 — seleção do local e controles móveis */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,input,select,textarea,label{touch-action:manipulation}
+input:not([type=checkbox]):not([type=radio]),select,textarea{min-width:0;min-inline-size:0;max-width:100%;max-inline-size:100%}
+.modality-field{min-width:0;border:0;padding:0;margin:0 0 17px}
+.modality-field legend{font-weight:650;margin-bottom:9px}
+.modality-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.modality-option{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid #e4d6d6;border-radius:9px;background:#fff;cursor:pointer;min-width:0}
+.modality-option:has(input:checked){border-color:#9a6670;background:#fcf3f2}
+.modality-option input{accent-color:#895361;flex:0 0 18px;width:18px;height:18px;margin:3px 0 0}
+.modality-option span{display:block;min-width:0}
+.modality-option strong{font-weight:700;display:block;margin-bottom:3px}
+.modality-option small{font-size:13px;color:var(--muted);line-height:1.45;display:block}
+@media(max-width:760px){
+ input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
+ .modality-options{grid-template-columns:minmax(0,1fr)}
+}
