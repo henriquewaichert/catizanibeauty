@@ -1,12 +1,20 @@
-# Catizani Beauty — V6.5
+# Catizani Beauty — V6.6
 Site de maquiagem e administração, com a identidade e o fluxo de sinal da V6.2 preservados.
 
 ## Instalação (GitHub + Netlify)
 1. Extraia este ZIP. Na raiz do repositório local, substitua integralmente a pasta dist-v4, adicione a NOVA pasta netlify (com netlify/functions/calendar.mjs) e substitua os arquivos netlify.toml, firebase.json, firestore.rules e README.md pelos do pacote. Não copie o conteúdo interno de dist-v4 diretamente para a raiz. Não apague os dados do Firebase.
-2. Antes de enviar a versão V6.5 ao GitHub, publique as novas regras: Firebase > Firestore > Regras > cole o arquivo firestore.rules inteiro e publique. Elas acrescentam a forma de pagamento no pedido, a coleção de depoimentos, avaliação moderada e a assinatura protegida do calendário, preservando dados existentes. Não use modo de teste.
-3. GitHub Desktop: commit e push para main. Netlify continua com publish = "dist-v4", sem base nem comando de build, e detectará a função em netlify/functions. Aguarde Published. Confira /versao.txt (V6.5).
+2. Antes de enviar a versão V6.6 ao GitHub, publique as novas regras: Firebase > Firestore > Regras > cole o arquivo firestore.rules inteiro e publique. Elas acrescentam a forma de pagamento no pedido, a coleção de depoimentos, avaliação moderada e a assinatura protegida do calendário, preservando dados existentes. Não use modo de teste.
+3. GitHub Desktop: commit e push para main. Netlify continua com publish = "dist-v4", sem base nem comando de build, e detectará a função em netlify/functions. Aguarde Published. Confira /versao.txt (V6.6).
 4. Acesse /admin/ com a conta administrativa. Em Configurações, verifique os dados Pix e informe o endereço completo do espaço da Samara. Opcionalmente cole um link HTTPS do Google Maps; sem ele, o site gera um link de busca do Maps pelo endereço e cidade. Confira se o Maps aponta para o local certo. Salve. A chave Pix, endereço e link ficam no documento privado private/payment, acessível apenas ao UID administrativo. Se havia um endereço no campo público antigo, ao salvar as configurações ele migra para o documento privado.
 5. Faça um teste com uma conta de cliente separada. Não utilize dados reais de terceiros em testes.
+
+## V6.6 — Minha conta e segurança de acesso
+- Minha conta reúne agendamentos, cupons ativos disponíveis a todas as clientes e dados pessoais. E-mail mostra o endereço da conta autenticada; o campo não altera as credenciais do Firebase. CPF e endereço são opcionais, editáveis e podem ser apagados na própria conta; não são incluídos em pedidos, WhatsApp, calendário ou painel administrativo. CPF é validado por dígitos verificadores na interface; as regras validam formato e tamanho. Dados privados ficam em customers/{uid}/private/profile, com acesso somente pelo próprio UID.
+- Cupons exibem código, desconto, mínimo e validade, com botão Copiar código. As promoções ativas são consultadas em tempo real; a validade final é conferida no checkout pela data escolhida. Não há cupons individualizados nem limite de uso por cliente nesta versão.
+- Login público da Samara redireciona para /admin/ mediante UID autenticado, não pelo texto do e-mail. A sessão é mantida no mesmo navegador/aba. A autorização administrativa continua protegida pelas regras do Firestore.
+- Login e cadastro compartilham um bloqueio local: cinco falhas de credenciais em 15 minutos bloqueiam novas tentativas na interface por 15 minutos; a recuperação de senha só pode ser solicitada novamente após um minuto. Também trata o bloqueio do Firebase (auth/too-many-requests) e exibe mensagens genéricas. Essa camada local pode ser contornada por quem chama o SDK/API diretamente e não substitui a proteção nativa do Firebase.
+- Recomendação de segurança: no Firebase Console, Authentication > Settings, verifique a proteção contra enumeração de e-mail e a política de senha. Configure uma política forte para novas contas (por exemplo, oito ou mais caracteres); a interface já exige oito no cadastro. Não altere o UID da Samara. Nenhuma configuração remota foi modificada por esta entrega.
+- Publique o firestore.rules atualizado antes do deploy; sem ele, os novos campos privados não poderão ser acessados. As regras, documentos e funcionalidades anteriores foram preservados.
 
 ## V6.5 — Agendamentos interativos, portfólio e avaliações
 - Minha agenda e Minha conta: clique em qualquer agendamento para abrir o cartão de detalhes, com serviços, data, hora, status, pagamento recebido, saldo restante, cupom, modalidade, observações e endereço combinado.

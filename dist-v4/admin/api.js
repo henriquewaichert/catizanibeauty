@@ -1,4 +1,4 @@
-const ADMIN_UID='EiNig0MQdaSJaj9MQIni9c777cB2';
+const ADMIN_UID=CBAuthSecurity.ADMIN_UID;
 const SDK='https://www.gstatic.com/firebasejs/11.10.0/';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const reserved=b=>CB.reserved(b);
@@ -37,7 +37,7 @@ export async function createApi(config,onAuth,onChange,onError){
  const col=k=>f.collection(db,k),doc=(...p)=>f.doc(db,...p);
  let data={},unsubs=[];
  const authorized=()=>{if(auth.currentUser?.uid!==ADMIN_UID)throw Error('Acesso administrativo não autorizado.');};
- const subscribe=(ref,key,map)=>unsubs.push(f.onSnapshot(ref,s=>{data[key]=map(s);onChange({...data})},err=>onError('Não foi possível carregar '+key+'. Confira se as regras V6.5 foram publicadas.')));
+ const subscribe=(ref,key,map)=>unsubs.push(f.onSnapshot(ref,s=>{data[key]=map(s);onChange({...data})},err=>onError('Não foi possível carregar '+key+'. Confira se as regras V6.6 foram publicadas.')));
  await h.setPersistence(auth,h.browserSessionPersistence);
  h.onAuthStateChanged(auth,u=>{
   unsubs.forEach(x=>x());unsubs=[];data={};
@@ -52,7 +52,7 @@ export async function createApi(config,onAuth,onChange,onError){
   subscribe(doc('public','settings'),'settings',s=>s.exists()?s.data():{});
   subscribe(doc('private','payment'),'payment',s=>s.exists()?s.data():{});
   subscribe(doc('private','calendar'),'calendar',s=>s.exists()?s.data():{});
-  initializeContent().catch(()=>onError('Não foi possível inicializar as referências do portfólio. Confira as regras V6.5.'));
+  initializeContent().catch(()=>onError('Não foi possível inicializar as referências do portfólio. Confira as regras V6.6.'));
   syncStudioLocations().catch(()=>onError('Não foi possível atualizar endereços dos agendamentos existentes.'));
  });
  // Referências iniciais com IDs fixos e marcador persistente: excluir não faz reaparecer.
@@ -76,7 +76,7 @@ export async function createApi(config,onAuth,onChange,onError){
    return token;
  };
  const deactivateCalendar=async()=>{authorized();const token=await f.runTransaction(db,async tx=>{const snap=await tx.get(calendarRef),old=snap.exists()?snap.data():{};tx.set(calendarRef,{enabled:false,ready:false,token:''});return old.token;});if(token)try{await clearFeed(token)}catch{/* regras já revogaram o acesso */}};
- return {demo:false,activateCalendar,deactivateCalendar,moderateReview,syncStudioLocations,login:(email,pw)=>h.signInWithEmailAndPassword(auth,email,pw),logout:()=>h.signOut(auth),reset:email=>h.sendPasswordResetEmail(auth,email),
+ return {demo:false,activateCalendar,deactivateCalendar,moderateReview,syncStudioLocations,login:(email,pw)=>CBAuthSecurity.login(()=>h.signInWithEmailAndPassword(auth,email,pw)),logout:()=>h.signOut(auth),reset:email=>CBAuthSecurity.reset(()=>h.sendPasswordResetEmail(auth,email)),
   save:async(type,id,record)=>{authorized();if(!['services','promotions','portfolio','feedbacks','entries'].includes(type))throw Error('Coleção inválida.');await f.setDoc(doc(type,String(id)),record)},
   remove:async(type,id)=>{authorized();if(!['promotions','portfolio','feedbacks','entries'].includes(type))throw Error('Não permitido.');await f.deleteDoc(doc(type,String(id)))},
   saveSettings:async (v,payment)=>{authorized();const {address,...publicValues}=v,publicRef=doc('public','settings'),privateRef=doc('private','payment');await f.runTransaction(db,async tx=>{const [old,pr]=await Promise.all([tx.get(publicRef),tx.get(privateRef)]),oldAddress=String(old.exists()?old.data().address||'':address||'').trim(),privateValues=pr.exists()?pr.data():{};const migration=oldAddress&&!privateValues.studioAddress?{studioAddress:oldAddress}:{};tx.set(publicRef,publicValues);if(payment||Object.keys(migration).length)tx.set(privateRef,{...migration,...(payment||{})},{merge:true})});if(payment)try{await syncStudioLocations()}catch{onError('Configurações salvas. Não foi possível atualizar os endereços anteriores.')}},

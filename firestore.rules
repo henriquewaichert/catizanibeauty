@@ -17,6 +17,15 @@ service cloud.firestore {
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['email']) || (request.resource.data.email is string && request.resource.data.email == request.auth.token.email));
       allow create, update: if admin();
       allow delete: if false;
+      // CPF e endereço são opcionais, separados dos dados operacionais e exclusivos da própria conta.
+      match /private/profile {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid)
+          && request.resource.data.keys().hasOnly(['cpf','address'])
+          && request.resource.data.cpf is string
+          && (request.resource.data.cpf == '' || request.resource.data.cpf.matches('^[0-9]{11}$'))
+          && request.resource.data.address is string && request.resource.data.address.size() <= 350;
+      }
       match /reviews/{id} {
         function validReview() {
           return request.resource.data.keys().hasOnly(['bookingId','name','rating','comment','status','createdAt','consent'])

@@ -745,3 +745,26 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{min-width:0;min-inl
 .review-more:not([open]) .read-less-label,.review-more[open] .review-short{display:none}
 .review-more[open] blockquote{margin-top:10px}
 @media(max-width:600px){.booking-open{grid-template-columns:38px minmax(0,1fr);gap:10px;padding:15px 2px}.booking-cta{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center;text-align:left}.booking-detail{padding:23px 17px;max-height:84dvh}.booking-money{gap:5px}.booking-money>div{padding:10px 7px}.booking-money strong{font-size:15px}.review-stars label span{padding:8px}.booking-detail input,.booking-detail textarea{font-size:16px}}
+
+/* V6.6 — conta do cliente, dados privados e cupons */
+.profile-columns{align-items:start}
+.profile-stack{display:grid;gap:20px;min-width:0}
+.profile-columns .panel{min-width:0}
+.profile-note{font-size:13px;line-height:1.55;color:var(--muted);margin:12px 0 15px}
+.profile-note svg{width:15px;height:15px;vertical-align:-3px;margin-right:3px}
+#profile-form input[readonly]{background:#f8f3f1;color:#6f6260;cursor:default}
+#profile-form textarea{resize:vertical;min-height:88px;width:100%;font-family:inherit}
+.profile-coupon-list{display:grid;gap:12px;margin-top:12px}
+.profile-coupon{display:flex;gap:13px;align-items:center;padding:14px;border:1px solid #e8d6d8;background:#fdf9f8;border-radius:12px;min-width:0}
+.profile-coupon-icon{flex:0 0 41px;width:41px;height:41px;border-radius:10px;display:grid;place-items:center;background:var(--pale);color:var(--rose)}
+.profile-coupon-icon svg{width:21px;height:21px}
+.profile-coupon-info{min-width:0;flex:1;display:grid;gap:4px}
+.profile-coupon-info strong{font-size:15px;line-height:1.35}
+.profile-coupon-info code{font-family:inherit;font-size:14px;font-weight:700;line-height:1.4;letter-spacing:.07em;color:var(--rose);overflow-wrap:anywhere}
+.profile-coupon-info small,.profile-coupon-empty p{font-size:13px;line-height:1.5;color:var(--muted)}
+.profile-coupon .coupon-copy{font-size:12px;white-space:nowrap;flex-shrink:0;padding:9px 11px;min-height:40px}
+.profile-coupon-empty{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.profile-coupon-empty>svg{width:21px;height:21px;color:var(--rose);flex:none;margin-top:2px}
+.profile-coupon-empty p{margin:5px 0 0}
+.account-head>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){.profile-stack{gap:13px}.profile-coupon{flex-wrap:wrap;padding:12px}.profile-coupon .coupon-copy{width:100%;min-height:44px}.profile-coupon-icon{flex-basis:36px;width:36px;height:36px}.profile-note{font-size:13px}.account-head{padding:13px;gap:9px}.account-head .btn{flex:0 0 auto}}

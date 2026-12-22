@@ -38,6 +38,10 @@ const CB = (() => {
   const validDate=(date,opts)=>{const d=new Date(date+'T12:00:00');return !Number.isNaN(d.getTime())&&opts.days.includes(d.getDay())&&!opts.blocked.includes(date)};
   const within=(date,start,duration,opts)=>{const t=minutes(start),e=t+duration;return validDate(date,opts)&&Number.isFinite(t)&&duration>0&&t>=minutes(opts.start)&&e<=minutes(opts.end)&&(!opts.breakStart||!opts.breakEnd||!(t<minutes(opts.breakEnd)&&e>minutes(opts.breakStart)))};
   const overlaps=(slots,id,start,end)=>slots.some(s=>s.id!==id&&start<s.end&&end>s.start);
+  const cpfDigits=v=>String(v??'').replace(/\D/g,'');
+  const validCPF=v=>{const n=cpfDigits(v);if(!/^\d{11}$/.test(n)||/^(\d)\1{10}$/.test(n))return false;const check=len=>{let sum=0;for(let i=0;i<len;i++)sum+=Number(n[i])*(len+1-i);const r=11-sum%11;return r>=10?0:r};return check(9)===Number(n[9])&&check(10)===Number(n[10])};
+  const formatCPF=v=>{const n=cpfDigits(v).slice(0,11);return n.slice(0,3)+(n.length>3?'.'+n.slice(3,6):'')+(n.length>6?'.'+n.slice(6,9):'')+(n.length>9?'-'+n.slice(9):'')};
+  const availableCoupons=(promos,today=day())=>(promos||[]).filter(p=>p.active!==false&&typeof p.code==='string'&&p.code.trim()&&['percent','fixed'].includes(p.kind)&&Number(p.value)>0&&(!p.start||p.start<=today)&&(!p.end||p.end>=today)).sort((a,b)=>String(a.end||'9999').localeCompare(String(b.end||'9999')));
   const discount=(promos,code,total,today=day())=>{const p=(promos||[]).find(p=>p.active!==false&&String(p.code).toUpperCase()===String(code||'').trim().toUpperCase()&&(!p.start||p.start<=today)&&(!p.end||p.end>=today));if(!p||total<(Number(p.min)||0))return 0;const amount=p.kind==='percent'?total*(Number(p.value)||0)/100:Number(p.value)||0;return Math.round(Math.min(total,Math.max(0,amount))*100)/100};
   const slots=(date,duration,opts,occupied=[],now=new Date())=>{if(!validDate(date,opts)||!duration)return [];const result=[];for(let t=minutes(opts.start);Number.isFinite(t)&&t+duration<=minutes(opts.end);t+=Math.max(15,Number(opts.step)||30)){if(date===day(now)&&t<=now.getHours()*60+now.getMinutes())continue;if(within(date,time(t),duration,opts)&&!overlaps(occupied,'',t,t+duration))result.push(time(t))}return result};
   const confirmed=b=>['Confirmado','Concluído'].includes(b?.status);
@@ -79,6 +83,6 @@ const CB = (() => {
    const encoder=new TextEncoder();return lines.map(line=>{let parts=[],part='',len=0;for(const c of line){const n=encoder.encode(c).length;if(len+n>75){parts.push(part);part=' ';len=1}part+=c;len+=n}parts.push(part);return parts.join('\r\n')}).join('\r\n')+'\r\n';
   };
   const validDateForCalendar=(d,t)=>/^\d{4}-\d{2}-\d{2}$/.test(String(d))&&Number.isFinite(minutes(t))&&Number.isFinite(new Date(d+'T12:00:00Z').getTime());
-  return {defaults,categories,assetMap,portfolioDefaults,feedbackDefaults,galleryPhoto,esc,money,norm,day,dateLabel,minutes,time,image,catalog,settings,validDate,within,overlaps,discount,slots,confirmed,reserved,deposit,phone,wa,paymentOptions,preferredPayment,modalities,modality,modalityLabel,mapLink,requestMessage,adminMessage,calendarICS};
+  return {defaults,categories,assetMap,portfolioDefaults,feedbackDefaults,galleryPhoto,esc,money,norm,day,dateLabel,minutes,time,image,catalog,settings,validDate,within,overlaps,discount,cpfDigits,validCPF,formatCPF,availableCoupons,slots,confirmed,reserved,deposit,phone,wa,paymentOptions,preferredPayment,modalities,modality,modalityLabel,mapLink,requestMessage,adminMessage,calendarICS};
 })();
 window.CB=CB;
