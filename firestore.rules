@@ -81,7 +81,19 @@ service cloud.firestore {
     // Dados públicos não contêm informações de clientes nem pagamentos.
     match /services/{id} { allow read: if true; allow write: if admin(); }
     match /promotions/{id} { allow read: if true; allow write: if admin(); }
-    match /portfolio/{id} { allow read: if admin() || resource.data.active == true; allow write: if admin(); }
+    match /portfolio/{id} {
+      allow read: if admin() || resource.data.active == true;
+      allow write: if admin();
+      // Photos are only public when their parent album is published.
+      match /photos/{photoId} {
+        allow read: if admin() || get(/databases/$(database)/documents/portfolio/$(id)).data.active == true;
+        allow create, update: if admin()
+          && request.resource.data.keys().hasOnly(['photo'])
+          && request.resource.data.photo is string
+          && request.resource.data.photo.size() <= 750000;
+        allow delete: if admin();
+      }
+    }
     match /feedbacks/{id} { allow read: if admin() || resource.data.active == true; allow write: if admin(); }
     match /private/payment { allow read, write: if admin(); }
     // O token secreto de assinatura só é visível à administração.

@@ -820,3 +820,23 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{min-width:0;min-inl
 .booking-change-actions .btn{white-space:normal;flex:1 1 180px}
 .booking-change-note{display:block;margin-top:8px;line-height:1.45}
 @media(max-width:480px){.booking-policy{padding:12px}.booking-change-actions .btn{flex-basis:100%;width:100%}.booking-policy-title{font-size:14px}}
+/* V6.8 — galerias e avaliações */
+.album-card{overflow:hidden;min-width:0}
+.album-photo{position:relative;display:block;width:100%;padding:0;border:0;background:#e9c8c4;cursor:zoom-in;overflow:hidden}
+.album-photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 54%;transition:filter .2s}
+.album-photo:hover img{filter:brightness(.96)}
+.album-photo-count,.album-view-label{position:absolute;display:flex;align-items:center;gap:5px;color:#fff;background:#39232dba;padding:7px 10px;border-radius:20px;font-size:12px;font-weight:650;line-height:1}
+.album-photo-count{top:12px;right:12px}.album-view-label{bottom:12px;left:12px}.album-view-label svg{width:15px;height:15px;stroke:currentColor}
+.album-title{border:0;background:transparent;color:inherit;text-align:left;font:inherit;padding:0;cursor:pointer}.album-title:hover{text-decoration:underline}
+.album-carousel-controls{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.album-carousel-controls button{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:36px;border:1px solid var(--line);border-radius:7px;background:var(--cream);color:var(--rose);cursor:pointer;font-size:12px;padding:5px}.album-carousel-controls svg{width:18px;height:18px;stroke:currentColor}.album-carousel-controls .album-pause{padding-inline:8px}
+#gallery-dialog{width:min(720px,calc(100% - 24px));max-width:100%;max-height:90dvh;overflow:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--cream);color:var(--ink);box-shadow:0 20px 80px #38232b35}
+#gallery-dialog::backdrop{background:#24191dcc}
+.gallery-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px}.gallery-head h2{font-size:24px;line-height:1.2}.gallery-head p{font-size:13px;color:var(--muted);margin:4px 0 0}
+.gallery-view{background:#e9c8c4;width:100%;height:min(58dvh,610px);overflow:auto;display:flex;justify-content:center;align-items:center;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+.gallery-view img{display:block;max-width:100%;max-height:100%;object-fit:contain;width:auto;height:100%;flex:none}
+.gallery-view.zoomed{display:block;touch-action:pan-x pan-y pinch-zoom}.gallery-view.zoomed img{width:auto;height:200%;max-width:none;max-height:none;margin:auto}
+.gallery-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:12px 14px}.gallery-controls .btn{min-width:0;padding:10px 6px;gap:4px;font-size:13px;white-space:normal}
+.gallery-thumbs{display:flex;gap:8px;overflow-x:auto;padding:0 14px 14px}.gallery-thumbs button{width:55px;height:68px;flex:none;border:2px solid transparent;background:#f4e4e0;padding:2px;border-radius:8px}.gallery-thumbs button[aria-current=true]{border-color:var(--rose)}.gallery-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}
+.profile-review-panel h2{margin-bottom:14px}.profile-review-empty{display:flex;gap:12px;align-items:center;color:var(--muted)}.profile-review-list{display:grid;gap:12px}.profile-review-item{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px}.profile-review-item.review-todo{background:#f9eeed;border-color:#e7c9cf}.profile-review-item small,.profile-review-item p{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin:3px 0}.profile-review-item strong{overflow-wrap:anywhere}.profile-review-item .btn{font-size:13px;padding:10px;min-width:0}.profile-rating{color:#ac784a;letter-spacing:2px}.review-invitation{background:#fbf4f3;border-radius:12px;padding:16px!important}
+@media(max-width:640px){.album-photo img{aspect-ratio:4/4;object-position:center 55%}.gallery-head h2{font-size:20px}.gallery-view{height:min(55dvh,520px)}.gallery-controls{padding:8px;gap:5px}.gallery-controls .btn{font-size:12px}.gallery-controls svg{width:15px;height:15px}.profile-review-item{grid-template-columns:38px minmax(0,1fr)}.profile-review-item .btn{grid-column:1/-1;width:100%;min-height:44px;font-size:15px}}

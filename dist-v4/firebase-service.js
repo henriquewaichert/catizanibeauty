@@ -8,7 +8,14 @@ export async function connect(config,{onUser,onData,onError,onPublic}){
   // Dados públicos sem PII. Não dependem de sessão de cliente.
   if(onPublic){
     const listen=(ref,key,map)=>dbSdk.onSnapshot(ref,s=>onPublic(key,map(s)),()=>onPublic('unavailable',true));
-    for(const key of ['services','promotions','portfolio','feedbacks'])listen(['portfolio','feedbacks'].includes(key)?dbSdk.query(dbSdk.collection(db,key),dbSdk.where('active','==',true)):dbSdk.collection(db,key),key,s=>s.docs.map(d=>({...d.data(),id:key==='services'?Number(d.id):d.id})));
+    for(const key of ['services','promotions','feedbacks'])listen(['feedbacks'].includes(key)?dbSdk.query(dbSdk.collection(db,key),dbSdk.where('active','==',true)):dbSdk.collection(db,key),key,s=>s.docs.map(d=>({...d.data(),id:key==='services'?Number(d.id):d.id})));
+    // Load album covers immediately and the additional photos as separate authorised documents.
+    let albumGeneration=0;
+    dbSdk.onSnapshot(dbSdk.query(dbSdk.collection(db,'portfolio'),dbSdk.where('active','==',true)),snap=>{
+      const generation=++albumGeneration,albums=snap.docs.map(d=>({...d.data(),id:d.id}));
+      onPublic('portfolio',albums);
+      Promise.all(albums.map(async album=>{if(!Array.isArray(album.photoIds)||!album.photoIds.length)return album;try{const children=await dbSdk.getDocs(dbSdk.collection(db,'portfolio',album.id,'photos'));const map=new Map(children.docs.map(d=>[d.id,d.data().photo]));return {...album,photos:album.photoIds.map(id=>map.get(id)).filter(v=>CB.galleryPhoto(v))}}catch{return album}})).then(full=>{if(generation===albumGeneration)onPublic('portfolio',full)});
+    },()=>onPublic('unavailable',true));
     listen(dbSdk.doc(db,'public','settings'),'settings',s=>s.exists()?s.data():{});
     listen(dbSdk.doc(db,'public','content'),'content',s=>s.exists()?s.data():{});
     listen(dbSdk.collection(db,'scheduleDays'),'scheduleDays',s=>Object.fromEntries(s.docs.map(d=>[d.id,d.data().intervals||[]])));

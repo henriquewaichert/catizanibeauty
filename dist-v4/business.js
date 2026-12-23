@@ -34,7 +34,8 @@ const CB = (() => {
     {id:'exemplo-avaliacao-02',name:'Cliente exemplo 2',rating:5,comment:'Exemplo de avaliação sobre uma produção para festa. Este texto é ilustrativo e será substituído por uma opinião real, autorizada pela cliente.',order:1,active:true,illustrative:true},
     {id:'exemplo-avaliacao-03',name:'Cliente exemplo 3',rating:4,comment:'Exemplo de um comentário mais detalhado: a cliente pode contar como foi o atendimento, descrever o acabamento da maquiagem e compartilhar sua experiência com a profissional. Este comentário é apenas uma demonstração do espaço de avaliações, não representa um atendimento real.',order:2,active:true,illustrative:true}
   ];
-  const galleryPhoto=(v,admin=false)=>portfolioDefaults.some(p=>p.photo===v)?(admin?'../':'')+v:image(v);
+  const galleryPhoto=(v,admin=false)=>typeof v!=='string'||v.length>750000?'':portfolioDefaults.some(p=>p.photo===v)?(admin?'../':'')+v:(typeof v==='string'&&v.length<=750000&&/^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(v)?v:image(v));
+  const albumPhotos=p=>[p?.photo,...(Array.isArray(p?.photos)?p.photos:[])].filter(v=>galleryPhoto(v)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,8);
   const image=v=>{v=String(v||'');if(/^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<260000)return v;try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
   const catalog=overrides=>{const m=new Map(DEFAULT_SERVICES.map(s=>[s.id,{...s,active:true,photo:''}]));for(const s of overrides||[]){const id=Number(s.id);if(!Number.isSafeInteger(id)||id<=0)continue;const old=m.get(id)||{};m.set(id,{...old,...s,id,price:Math.max(0,Number(s.price)||0),duration:Math.min(600,Math.max(5,Number(s.duration)||60)),active:s.active!==false,img:assetMap[s.img]?s.img:'editorial',photo:image(s.photo)})}return [...m.values()]};
   // Uma data especial substitui a jornada semanal apenas naquela data.
@@ -101,6 +102,6 @@ const CB = (() => {
    const encoder=new TextEncoder();return lines.map(line=>{let parts=[],part='',len=0;for(const c of line){const n=encoder.encode(c).length;if(len+n>75){parts.push(part);part=' ';len=1}part+=c;len+=n}parts.push(part);return parts.join('\r\n')}).join('\r\n')+'\r\n';
   };
   const validDateForCalendar=(d,t)=>/^\d{4}-\d{2}-\d{2}$/.test(String(d))&&Number.isFinite(minutes(t))&&Number.isFinite(new Date(d+'T12:00:00Z').getTime());
-  return {defaults,sectionDefaults,sectionLabels,sections,categories,assetMap,portfolioDefaults,feedbackDefaults,galleryPhoto,esc,money,norm,day,dateLabel,minutes,time,image,catalog,settings,isDate,validHours,scheduleFor,specialDayChange,validDate,within,overlaps,discount,cpfDigits,validCPF,formatCPF,availableCoupons,slots,confirmed,reserved,deposit,phone,wa,paymentOptions,preferredPayment,modalities,modality,modalityLabel,mapLink,cancellationPolicy,policyMessage,bookingChangeMessage,requestMessage,adminMessage,calendarICS};
+  return {defaults,sectionDefaults,sectionLabels,sections,categories,assetMap,portfolioDefaults,feedbackDefaults,galleryPhoto,albumPhotos,esc,money,norm,day,dateLabel,minutes,time,image,catalog,settings,isDate,validHours,scheduleFor,specialDayChange,validDate,within,overlaps,discount,cpfDigits,validCPF,formatCPF,availableCoupons,slots,confirmed,reserved,deposit,phone,wa,paymentOptions,preferredPayment,modalities,modality,modalityLabel,mapLink,cancellationPolicy,policyMessage,bookingChangeMessage,requestMessage,adminMessage,calendarICS};
 })();
 window.CB=CB;
