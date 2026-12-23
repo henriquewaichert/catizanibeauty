@@ -768,3 +768,42 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{min-width:0;min-inl
 .profile-coupon-empty p{margin:5px 0 0}
 .account-head>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
 @media(max-width:640px){.profile-stack{gap:13px}.profile-coupon{flex-wrap:wrap;padding:12px}.profile-coupon .coupon-copy{width:100%;min-height:44px}.profile-coupon-icon{flex-basis:36px;width:36px;height:36px}.profile-note{font-size:13px}.account-head{padding:13px;gap:9px}.account-head .btn{flex:0 0 auto}}
+
+/* V6.7 — agenda mobile: cada coluna cabe dentro da largura real do viewport. */
+[hidden]{display:none!important}
+.wrap{min-width:0;width:100%;max-width:var(--max)}
+#app,.two-col,.two-col > *, .calendar-header,.calendar-grid,.slot-grid{min-width:0;max-width:100%}
+.calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.calendar-grid > *,.slot-grid > *{min-width:0;max-width:100%;padding-inline:0}
+.slot-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.step small{font:inherit;min-width:0}
+.step > span{flex:none}
+.summary-row > :first-child{min-width:0;overflow-wrap:anywhere}
+.summary-row > :last-child{flex:none;white-space:nowrap}
+.two-col .note,.two-col .btn,.two-col legend{overflow-wrap:anywhere}
+.two-col .btn{white-space:normal}
+@media(max-width:760px){
+ .two-col{grid-template-columns:minmax(0,1fr)}
+ .two-col > .panel{width:100%;min-width:0;padding:clamp(12px,4vw,18px)}
+ .calendar-grid{gap:4px}
+ .calendar-header{gap:6px}
+ .calendar-header strong{font-size:15px;text-align:center;min-width:0}
+ .day-name{font-size:11px;white-space:nowrap}
+ .day{min-height:36px;font-size:14px}
+ .slot-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .step-line{display:none}
+ .step{gap:5px;min-width:0;font-size:12px;line-height:1.25}
+ .step small{overflow-wrap:normal}
+ .step span{width:24px;height:24px}
+ .summary-row{gap:8px;align-items:flex-start}
+ .summary-row.total{font-size:18px}
+ .two-col .wide{max-width:100%}
+ input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px!important}
+}
+@media(max-width:360px){
+ .step{flex-direction:column;align-items:center;text-align:center}
+ .day-name{font-size:10px}
+ .day{min-height:32px}
+ .summary-row{font-size:13px}
+}

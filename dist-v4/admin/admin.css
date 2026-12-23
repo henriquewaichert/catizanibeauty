@@ -143,3 +143,29 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .feedback-admin-card p{white-space:pre-wrap;overflow-wrap:anywhere}
 .feedback-admin-card .actions{flex-wrap:wrap}
 @media(max-width:600px){.review-moderation .panel{padding:16px}.feedback-admin-card .actions .btn{flex:1}}
+
+/* V6.7 — visibilidade das seções públicas */
+.site-section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.site-section-toggle{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px;border:1px solid var(--line,#e8dcdd);border-radius:9px;background:#fff;min-width:0;cursor:pointer}
+.site-section-toggle span{min-width:0;overflow-wrap:anywhere}
+.site-section-toggle strong,.site-section-toggle small{display:block}
+.site-section-toggle small{color:#78676b;font-size:12px;margin-top:3px;line-height:1.4}
+.site-section-toggle input{appearance:auto;accent-color:#895361;width:21px;height:21px;flex:0 0 21px;padding:0;cursor:pointer}
+@media(max-width:700px){.site-section-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* V6.7.1 — jornadas especiais por data */
+.special-days-panel .panel-title{gap:16px;align-items:flex-start;flex-wrap:wrap}
+.special-days-panel .panel-title>div{flex:1 1 250px;min-width:0}
+.special-days-panel .panel-title p{margin-top:6px}
+.special-days-list{display:grid;gap:10px;margin-top:14px}
+.special-day-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;padding:13px;border:1px solid #eadedf;border-radius:10px;background:#fff}
+.special-day-icon{display:grid;place-items:center;width:44px;height:44px;background:#f2e5e8;color:#895361;border-radius:10px}
+.special-day-icon svg,.special-days-empty svg{width:22px;height:22px}
+.special-day-info{min-width:0}
+.special-day-info strong{display:block;text-transform:capitalize}
+.special-day-info p{margin:4px 0;overflow-wrap:anywhere}
+.special-day-state{color:#895361;font-size:12px;font-weight:700}
+.special-day-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+.special-days-empty{display:flex;gap:10px;align-items:center;padding:20px 8px;color:#78676b}
+.special-day-hint{font-size:13px;margin-top:15px}
+@media(max-width:680px){.special-day-row{grid-template-columns:36px minmax(0,1fr);gap:10px}.special-day-icon{width:36px;height:36px}.special-day-actions{grid-column:1/-1;justify-content:stretch}.special-day-actions .btn{flex:1;white-space:normal;min-height:44px}.special-days-panel .panel-title>.btn{width:100%;justify-content:center}}
