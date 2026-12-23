@@ -807,3 +807,16 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{min-width:0;min-inl
  .day{min-height:32px}
  .summary-row{font-size:13px}
 }
+
+/* V6.7.2 — política de cancelamento, legível antes da solicitação */
+.booking-policy{margin:16px 0;padding:14px;border:1px solid #e2c7cc;border-left:4px solid #985467;border-radius:9px;background:#fbf1f0;color:var(--ink,#392d30);min-width:0;overflow-wrap:anywhere}
+.booking-policy-title{display:flex;gap:8px;align-items:center;color:var(--rose,#8b495b);font-size:15px;line-height:1.35}
+.booking-policy-title svg{width:20px;height:20px;flex:none}
+.booking-policy p{font-size:13px;line-height:1.6;margin:9px 0;color:inherit}
+.booking-policy small{display:block;line-height:1.5;color:#6b555c;font-size:12px}
+.booking-policy-consent{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;line-height:1.5;margin:14px 0 16px}
+.booking-policy-consent input{flex:0 0 19px;width:19px;height:19px;margin:2px 0;accent-color:#895361}
+.booking-change-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.booking-change-actions .btn{white-space:normal;flex:1 1 180px}
+.booking-change-note{display:block;margin-top:8px;line-height:1.45}
+@media(max-width:480px){.booking-policy{padding:12px}.booking-change-actions .btn{flex-basis:100%;width:100%}.booking-policy-title{font-size:14px}}
