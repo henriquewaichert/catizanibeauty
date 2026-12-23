@@ -1,4 +1,8 @@
-# Catizani Beauty — V6.8
+# Catizani Beauty — V6.8.1
+
+## V6.8.1 — atualização da foto inicial
+Se a V6.8 já está publicada, basta substituir no repositório os arquivos `dist-v4/assets/samara-studio.webp` (novo), `dist-v4/app.js`, `dist-v4/style.css`, `dist-v4/index.html` e `dist-v4/versao.txt`, fazer commit e push e aguardar publicação no Netlify. A moldura, o degradê do banner e todo o restante do site permanecem iguais. Nenhuma alteração no Firebase, nas regras ou nos dados é necessária para essa troca de foto. A fotografia anterior permanece no pacote como reserva.
+
 Site de maquiagem e administração, com a identidade e o fluxo de sinal da V6.2 preservados.
 
 ## Instalação (GitHub + Netlify)
