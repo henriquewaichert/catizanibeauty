@@ -12,6 +12,7 @@
 .photo.natural:before{background-image:url("assets/beauty-1.webp");background-position:center 35%}
 .photo.party:before{background-image:url("assets/beauty-3.webp")}
 .photo.editorial:before{background-image:url("assets/beauty-0.webp")}
+.photo.social:before{background-image:url("assets/maquiagem-social.webp")}
 .photo.graduate:before{background-image:url("assets/makeup-0.webp")}
 .photo.bridesmaid:before{background-image:url("assets/makeup-1.webp")}
 .photo.mature:before{background-image:url("assets/makeup-2.webp")}
@@ -843,3 +844,8 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{min-width:0;min-inl
 
 /* V6.8.1 — novo retrato profissional, preservando a moldura e o banner. */
 .portrait-frame .samara-portrait{inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;clip-path:none;-webkit-clip-path:none;mask-image:none;-webkit-mask-image:none;filter:none}
+
+/* V6.8.3 — o cupom mantém o botão inteiro, inclusive na grade móvel do checkout. */
+.checkout-coupon>div{display:flex;min-width:0;gap:8px;align-items:stretch;flex-wrap:wrap}
+.checkout-coupon input{flex:1 1 112px;width:0;min-width:0;max-width:100%;min-height:44px;font-size:16px}
+.two-col .checkout-coupon .btn,.checkout-coupon .btn{flex:0 0 auto;min-width:max-content;min-height:44px;padding:10px 16px;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:14px}

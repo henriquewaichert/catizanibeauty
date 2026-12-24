@@ -1,4 +1,10 @@
-# Catizani Beauty — V6.8.2
+# Catizani Beauty — V6.8.3
+
+## V6.8.3 — fotos do catálogo, cupom responsivo e WhatsApp em outra guia
+- A Maquiagem social tem uma referência ilustrativa inédita, com fundo rosé e uma modelo diferente. O ensaio fotográfico mantém a fotografia anterior. O catálogo adapta referências antigas do serviço social (ID 101), inclusive se já salvas no Firebase com a chave editorial. Fotos personalizadas da administração continuam tendo prioridade.
+- O botão Aplicar do cupom não quebra o texto: mantém largura mínima do conteúdo, fonte legível e altura de toque de 44 px. Em espaços muito estreitos, a linha pode quebrar entre os controles, nunca no meio da palavra.
+- A solicitação abre o WhatsApp em uma guia separada, reservada no clique e redirecionada somente após o Firestore salvar a solicitação. O site mantém a confirmação. Se o navegador bloquear ou fechar a guia, o botão Abrir WhatsApp da confirmação continua disponível. Se a gravação falhar, a guia de espera é fechada. No celular, o navegador pode abrir o aplicativo WhatsApp. A mensagem continua dependendo do envio pela cliente.
+- **Instalação a partir da V6.8.2:** substitua a pasta dist-v4 no repositório, faça commit/push e aguarde o Netlify publicar. Confira /versao.txt (V6.8.3). Nenhuma alteração nas regras ou nos dados do Firebase. Se ainda não instalou a V6.8.2, siga também as instruções dessa versão abaixo.
 
 ## V6.8.2 — conclusão com pagamento integral e convite pelo WhatsApp
 - O status Confirmado continua exigindo o sinal de pelo menos 50%. Para passar para Concluído, o total recebido (sinal + pagamento restante, lançado manualmente) tem de ser exatamente igual ao valor final do atendimento, já descontado o cupom quando houver. O painel mostra o saldo e desabilita a conclusão enquanto houver diferença. A regra do Firestore também impede a gravação de um atendimento concluído fora dessa condição. Pagamento nunca é verificado ou preenchido automaticamente pelo site.
@@ -16,7 +22,7 @@ Site de maquiagem e administração, com a identidade e o fluxo de sinal da V6.2
 ## Instalação (GitHub + Netlify)
 1. Extraia este ZIP. Na raiz do repositório local, substitua integralmente a pasta dist-v4, substitua a pasta netlify (com netlify/functions/calendar.mjs e o endpoint desativado review-invite.mjs) e substitua os arquivos netlify.toml, firebase.json, firestore.rules e README.md pelos do pacote. Não copie o conteúdo interno de dist-v4 diretamente para a raiz. Não apague os dados do Firebase.
 2. Publique o arquivo firestore.rules completo da V6.8.2 no Firebase Console antes do deploy. Ele preserva as regras de fotos, avaliações e calendário e inclui a exigência de pagamento integral para conclusão. Não use modo de teste.
-3. GitHub Desktop: commit e push para main. Netlify continua com publish = "dist-v4", sem base nem comando de build, e detectará a função em netlify/functions. Aguarde Published. Confira /versao.txt (V6.8.2).
+3. GitHub Desktop: commit e push para main. Netlify continua com publish = "dist-v4", sem base nem comando de build, e detectará a função em netlify/functions. Aguarde Published. Confira /versao.txt (V6.8.3).
 4. Acesse /admin/ com a conta administrativa. Em Configurações, verifique os dados Pix e informe o endereço completo do espaço da Samara. Opcionalmente cole um link HTTPS do Google Maps; sem ele, o site gera um link de busca do Maps pelo endereço e cidade. Confira se o Maps aponta para o local certo. Salve. A chave Pix, endereço e link ficam no documento privado private/payment, acessível apenas ao UID administrativo. Se havia um endereço no campo público antigo, ao salvar as configurações ele migra para o documento privado.
 5. Faça um teste com uma conta de cliente separada. Não utilize dados reais de terceiros em testes.
 

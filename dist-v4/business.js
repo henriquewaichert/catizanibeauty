@@ -1,6 +1,6 @@
 'use strict';
 const DEFAULT_SERVICES=[
-{id:101,cat:'Social e natural',name:'Maquiagem social',price:110,duration:60,img:'editorial',desc:'Maquiagem elegante e versátil para diferentes ocasiões.',details:'Preparação de pele e acabamento personalizado, escolhidos de acordo com seu estilo.'},
+{id:101,cat:'Social e natural',name:'Maquiagem social',price:110,duration:60,img:'social',desc:'Maquiagem elegante e versátil para diferentes ocasiões.',details:'Preparação de pele e acabamento personalizado, escolhidos de acordo com seu estilo.'},
 {id:102,cat:'Social e natural',name:'Maquiagem natural',price:90,duration:45,img:'natural',desc:'Pele leve e iluminada, com tons suaves.',details:'Uma produção leve que realça os traços naturais, com acabamento delicado.'},
 {id:103,cat:'Ocasiões especiais',name:'Maquiagem para festas',price:130,duration:75,img:'party',desc:'Uma produção marcante para comemorações e eventos.',details:'Maquiagem personalizada para festas, com cores e acabamento combinados à ocasião.'},
 {id:104,cat:'Ocasiões especiais',name:'Maquiagem para formandas',price:150,duration:90,img:'graduate',desc:'Produção para celebrar uma conquista especial.',details:'Uma maquiagem elaborada para a cerimônia e a comemoração de formatura.'},
@@ -15,7 +15,7 @@ const CB = (() => {
   const sectionLabels={notice:'Faixa de avisos',hero:'Banner principal',categories:'Categorias de maquiagem',featured:'Serviços em destaque',agendaCta:'Chamada para agendar',portfolio:'Portfólio (página e links)',feedback:'Depoimentos',footer:'Rodapé'};
   const sections=v=>Object.fromEntries(Object.entries(sectionDefaults).map(([k,d])=>[k,typeof v?.[k]==='boolean'?v[k]:d]));
   const categories=['Social e natural','Ocasiões especiais','Finalização','Combos'];
-  const assetMap={editorial:'beauty-0.webp',natural:'beauty-1.webp',party:'beauty-3.webp',graduate:'makeup-0.webp',bridesmaid:'makeup-1.webp',mature:'makeup-2.webp',lashes:'makeup-3.webp'};
+  const assetMap={social:'maquiagem-social.webp',editorial:'beauty-0.webp',natural:'beauty-1.webp',party:'beauty-3.webp',graduate:'makeup-0.webp',bridesmaid:'makeup-1.webp',mature:'makeup-2.webp',lashes:'makeup-3.webp'};
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -37,7 +37,7 @@ const CB = (() => {
   const galleryPhoto=(v,admin=false)=>typeof v!=='string'||v.length>750000?'':portfolioDefaults.some(p=>p.photo===v)?(admin?'../':'')+v:(typeof v==='string'&&v.length<=750000&&/^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(v)?v:image(v));
   const albumPhotos=p=>[p?.photo,...(Array.isArray(p?.photos)?p.photos:[])].filter(v=>galleryPhoto(v)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,8);
   const image=v=>{v=String(v||'');if(/^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<260000)return v;try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
-  const catalog=overrides=>{const m=new Map(DEFAULT_SERVICES.map(s=>[s.id,{...s,active:true,photo:''}]));for(const s of overrides||[]){const id=Number(s.id);if(!Number.isSafeInteger(id)||id<=0)continue;const old=m.get(id)||{};m.set(id,{...old,...s,id,price:Math.max(0,Number(s.price)||0),duration:Math.min(600,Math.max(5,Number(s.duration)||60)),active:s.active!==false,img:assetMap[s.img]?s.img:'editorial',photo:image(s.photo)})}return [...m.values()]};
+  const catalog=overrides=>{const m=new Map(DEFAULT_SERVICES.map(s=>[s.id,{...s,active:true,photo:''}]));for(const s of overrides||[]){const id=Number(s.id);if(!Number.isSafeInteger(id)||id<=0)continue;const old=m.get(id)||{};m.set(id,{...old,...s,id,price:Math.max(0,Number(s.price)||0),duration:Math.min(600,Math.max(5,Number(s.duration)||60)),active:s.active!==false,img:id===101&&(!Object.hasOwn(assetMap,s.img)||s.img==='editorial')?'social':Object.hasOwn(assetMap,s.img)?s.img:old.img||'editorial',photo:image(s.photo)})}return [...m.values()]};
   // Uma data especial substitui a jornada semanal apenas naquela data.
   const isDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(new Date(v+'T12:00:00').getTime())&&day(new Date(v+'T12:00:00'))===v;
   const validHours=v=>{if(!v||typeof v!=='object')return false;const a=minutes(v.start),b=minutes(v.end),x=minutes(v.breakStart),y=minutes(v.breakEnd);return Number.isFinite(a)&&Number.isFinite(b)&&b>a&&(!v.breakStart&&!v.breakEnd||Number.isFinite(x)&&Number.isFinite(y)&&x>=a&&y<=b&&y>x&&!(x===a&&y===b))};
