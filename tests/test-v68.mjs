@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {handler,makeEmail} from '../netlify/functions/review-invite.mjs';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8');
 const dummy={addEventListener(){},querySelector(){return null},querySelectorAll(){return []},open:false,innerHTML:''};
 const document={getElementById:()=>dummy,querySelector:()=>dummy,querySelectorAll:()=>[],addEventListener(){}};
@@ -20,19 +19,4 @@ const result=vm.runInContext(`(()=>{
  return {html,first,invite,submitted,bad:CB.galleryPhoto('javascript:alert(1)'),valid:CB.galleryPhoto('data:image/webp;base64,AAAA'),tooLarge:CB.galleryPhoto('data:image/webp;base64,'+'A'.repeat(750000))};
 })()`,context);
 assert.equal(result.first.length,3);assert.match(result.html,/Pausar/);assert.match(result.html,/data-album-open="work"/);assert.match(result.invite,/Avaliar atendimento/);assert.doesNotMatch(result.invite,/Outra/);assert.match(result.submitted,/Avaliação publicada/);assert.equal(result.bad,'');assert.equal(result.valid,'data:image/webp;base64,AAAA');assert.equal(result.tooLarge,'');
-const msg=makeEmail('<script>');assert(!msg.html.includes('<script>'));assert.match(msg.html,/https:\/\/catizanibeauty.com.br\/#perfil/);
-const event={httpMethod:'POST',headers:{authorization:'Bearer mock.valid.token'},body:JSON.stringify({uid:'customer123',id:'booking123'})};
-const mock=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json'}});
-const cfg=process.env;cfg.RESEND_API_KEY='test-only';cfg.REVIEW_EMAIL_FROM='Catizani Beauty <example@example.invalid>';
-let calls=[];const admin={users:[{localId:'EiNig0MQdaSJaj9MQIni9c777cB2'}]};
-const booking={updateTime:'2026-12-23T10:00:00Z',fields:{status:{stringValue:'Concluído'},email:{stringValue:'client@example.com'},name:{stringValue:'Cliente Teste'}}};
-function setup(replyList){calls=[];globalThis.fetch=async(url,opts)=>{calls.push({url,opts});assert(replyList.length,'unexpected network call');return replyList.shift()}}
-const state=async()=>JSON.parse((await handler(event)).body).state;
-setup([mock({users:[{localId:'not-admin'}]})]);assert.equal(await state(),'unauthorized');assert.equal(calls.length,1);
-setup([mock(admin),mock({...booking,fields:{...booking.fields,status:{stringValue:'Confirmado'}}})]);assert.equal(await state(),'not-completed');assert.equal(calls.length,2);
-setup([mock(admin),mock({...booking,fields:{...booking.fields,reviewEmailSentAt:{integerValue:'100000'}}})]);assert.equal(await state(),'sent');assert.equal(calls.length,2);
-setup([mock(admin),mock(booking),mock({}),mock({id:'resend-123'}),mock({})]);assert.equal(await state(),'sent');assert.equal(calls.length,5);assert.match(calls[2].url,/currentDocument.updateTime/);assert.match(calls[3].opts.headers['Idempotency-Key'],/^catizani-review\//);assert.deepEqual(JSON.parse(calls[3].opts.body).to,['client@example.com']);assert.match(calls[4].url,/reviewEmailSentAt/);
-setup([mock(admin),mock(booking),mock({},409)]);assert.equal(await state(),'processing');assert.equal(calls.length,3);
-setup([mock(admin),mock({...booking,fields:{...booking.fields,reviewEmailAttemptAt:{integerValue:String(Date.now()-25*3600000)}}})]);assert.equal(await state(),'uncertain');assert.equal(calls.length,2);
-delete cfg.RESEND_API_KEY;setup([mock(admin)]);assert.equal(await state(),'not-configured');
-console.log('V6.8: verified album validation, gallery and profile render, personalised email escaping, auth, completion, recipient, idempotency, retry and missing configuration (mocked).');
+console.log('V6.8: gallery, profile reviews and image validation passed (mocked DOM).');

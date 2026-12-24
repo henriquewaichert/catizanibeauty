@@ -71,7 +71,19 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
         allow create, update: if admin()
           && request.resource.data.status in ['Pendente','Aguardando sinal','Confirmado','Concluído','Recusado','Cancelado']
-          && (!(request.resource.data.status in ['Confirmado','Concluído']) || (request.resource.data.paidAmount is number && request.resource.data.price is number && request.resource.data.paidAmount >= request.resource.data.price / 2));
+          // Confirmação exige o sinal; conclusão só é permitida com pagamento integral.
+          && (request.resource.data.status != 'Confirmado' || (
+            request.resource.data.paidAmount is number
+            && request.resource.data.price is number
+            && request.resource.data.paidAmount >= request.resource.data.price / 2
+          ))
+          && (request.resource.data.status != 'Concluído' || (
+            request.resource.data.paidAmount is number
+            && request.resource.data.price is number
+            && request.resource.data.price >= 0
+            && request.resource.data.price <= 100000
+            && request.resource.data.paidAmount == request.resource.data.price
+          ));
         allow delete: if false;
       }
     }

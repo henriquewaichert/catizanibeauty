@@ -58,6 +58,23 @@ const CB = (() => {
   const confirmed=b=>['Confirmado','Concluído'].includes(b?.status);
   const reserved=b=>confirmed(b)||b?.status==='Aguardando sinal';
   const deposit=v=>Math.ceil(Math.max(0,Math.round(Number(v)*100)||0)/2)/100;
+  // A conclusão exige o valor final (já incluindo eventuais descontos) exatamente quitado.
+  const paidInFull=b=>Number.isFinite(b?.price)&&Number.isFinite(b?.paidAmount)&&b.price>=0&&b.price<=100000&&b.paidAmount===b.price;
+  const bookingPaymentError=b=>{
+   if(b?.status==='Concluído'&&!paidInFull(b)){
+    if(Number.isFinite(b.price)&&Number.isFinite(b.paidAmount)&&b.price>=0&&b.paidAmount>=0){
+     const difference=Math.round((b.price-b.paidAmount)*100)/100;
+     if(difference>0)return 'Para concluir, registre o pagamento integral. Ainda falta '+money(difference)+'.';
+     if(difference<0)return 'O valor recebido excede o total. Corrija o recebimento antes de concluir.';
+    }
+    return 'Para concluir, o total recebido deve ser exatamente igual ao valor final do atendimento.';
+   }
+   if(b?.status==='Confirmado'&&(!Number.isFinite(b.price)||!Number.isFinite(b.paidAmount)||b.price<0||b.paidAmount<deposit(b.price)))return 'Para confirmar, registre o sinal recebido de pelo menos '+money(deposit(b.price))+'.';
+   return '';
+  };
+  const linkedBooking=b=>typeof b?.uid==='string'&&b.uid.length>0&&!b.uid.startsWith('manual-');
+  const reviewProfileUrl='https://catizanibeauty.com.br/#perfil';
+
   const phone=v=>{let n=String(v||'').replace(/\D/g,'');if(n.length===10||n.length===11)n='55'+n;return /^55[1-9][0-9](?:9[0-9]{8}|[2-5][0-9]{7})$/.test(n)?n:''};
   const wa=(number,message)=>{const n=phone(number);return n?'https://wa.me/'+n+'?text='+encodeURIComponent(message):''};
   const paymentOptions=['Pix','Dinheiro'];
@@ -82,6 +99,11 @@ const CB = (() => {
    const hello='Olá, '+b.name+'! Tudo bem? Aqui é a '+s.professional.split(' ')[0]+', da Catizani Beauty.\n\n';
    if(b.status==='Recusado')return hello+'Recebi sua solicitação, mas infelizmente não conseguirei atender neste horário.\n\n'+details(b)+'\n\nPodemos verificar outra data ou horário? Obrigada pela compreensão!';
    if(b.status==='Cancelado')return hello+'Seu agendamento foi cancelado.\n\n'+details(b)+'\n\nSe desejar remarcar, estou à disposição!\n\nPodemos combinar a remarcação ou a devolução do sinal conforme a política informada e os direitos aplicáveis.';
+   if(b.status==='Concluído'){
+    if(!paidInFull(b))return hello+'Obrigada pela confiança no meu trabalho! Preciso conferir os valores registrados para finalizar o atendimento em nosso sistema.';
+    const service=Array.isArray(b.services)&&b.services.length?b.services.map(String).join(' + '):'Maquiagem';
+    return hello+'Muito obrigada por escolher a *Catizani Beauty*! Foi um prazer te atender e espero que tenha gostado do resultado. 💗\n\n*Atendimento concluído*\n*Serviço:* '+service+'\n*Data:* '+dateLabel(b.date)+'\n*Pagamento integral registrado:* '+money(b.paidAmount)+'\n\n'+(linkedBooking(b)?'Sua opinião é muito importante para mim! Que tal avaliar o meu trabalho?\n\nAcesse: '+reviewProfileUrl+'\nEntre na sua conta, abra *Meus agendamentos*, selecione o atendimento concluído e preencha a seção *Avalie seu atendimento*. Você também encontra o botão *Avaliar atendimento* em *Minhas avaliações*.':'Sua opinião é muito importante para mim! Se quiser, me conte por aqui o que achou da maquiagem e do atendimento.')+'\n\nObrigada pelo carinho! Espero te ver novamente.\nCom carinho, '+s.professional.split(' ')[0]+' | Catizani Beauty';
+   }
    if(confirmed(b)&&Number(b.paidAmount||0)<deposit(b.price))return hello+'O atendimento está registrado, mas ainda precisamos conferir o sinal antes de enviar a confirmação final.\n\n'+details(b);
    if(confirmed(b))return hello+'Seu horário está *confirmado*!\n\n'+details(b)+'\n*Valor recebido:* '+money(b.paidAmount)+'\n*Restante:* '+money(Math.max(0,Number(b.price)-Number(b.paidAmount||0))) +locationMessage(b,s,p)+'\n\nObrigada pela confiança. Te espero!\n\n'+policyMessage();
    const due=Math.max(0,Math.round((deposit(b.price)-Number(b.paidAmount||0))*100)/100);
@@ -102,6 +124,6 @@ const CB = (() => {
    const encoder=new TextEncoder();return lines.map(line=>{let parts=[],part='',len=0;for(const c of line){const n=encoder.encode(c).length;if(len+n>75){parts.push(part);part=' ';len=1}part+=c;len+=n}parts.push(part);return parts.join('\r\n')}).join('\r\n')+'\r\n';
   };
   const validDateForCalendar=(d,t)=>/^\d{4}-\d{2}-\d{2}$/.test(String(d))&&Number.isFinite(minutes(t))&&Number.isFinite(new Date(d+'T12:00:00Z').getTime());
-  return {defaults,sectionDefaults,sectionLabels,sections,categories,assetMap,portfolioDefaults,feedbackDefaults,galleryPhoto,albumPhotos,esc,money,norm,day,dateLabel,minutes,time,image,catalog,settings,isDate,validHours,scheduleFor,specialDayChange,validDate,within,overlaps,discount,cpfDigits,validCPF,formatCPF,availableCoupons,slots,confirmed,reserved,deposit,phone,wa,paymentOptions,preferredPayment,modalities,modality,modalityLabel,mapLink,cancellationPolicy,policyMessage,bookingChangeMessage,requestMessage,adminMessage,calendarICS};
+  return {defaults,sectionDefaults,sectionLabels,sections,categories,assetMap,portfolioDefaults,feedbackDefaults,galleryPhoto,albumPhotos,esc,money,norm,day,dateLabel,minutes,time,image,catalog,settings,isDate,validHours,scheduleFor,specialDayChange,validDate,within,overlaps,discount,cpfDigits,validCPF,formatCPF,availableCoupons,slots,confirmed,reserved,deposit,paidInFull,bookingPaymentError,linkedBooking,reviewProfileUrl,phone,wa,paymentOptions,preferredPayment,modalities,modality,modalityLabel,mapLink,cancellationPolicy,policyMessage,bookingChangeMessage,requestMessage,adminMessage,calendarICS};
 })();
 window.CB=CB;
